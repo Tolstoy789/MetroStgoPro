@@ -14,6 +14,7 @@ sealed interface RouteSegment {
      * @property trainRoute Ruta del tren con expresa activa ([ExpressType.ROJA], [ExpressType.VERDE]),
      * [ExpressType.COMUN] si cualquier tren sirve, o null sin expresa.
      * @property recommendedCar Mejor vagón para la siguiente combinación o salida, si se conoce.
+     * @property recommendedCarSource De dónde viene [recommendedCar] (dato del usuario o estimación provisoria).
      */
     data class Ride(
         val line: LineId,
@@ -25,6 +26,7 @@ sealed interface RouteSegment {
         override val durationMinutes: Double,
         val trainRoute: ExpressType? = null,
         val recommendedCar: CarPosition? = null,
+        val recommendedCarSource: BestCarSource? = null,
     ) : RouteSegment {
         init {
             require(stationIds.size >= 2) { "Un viaje necesita al menos dos estaciones" }
