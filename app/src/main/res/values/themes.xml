@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema base de la ventana; los colores de la UI los pone MetroStgoTheme (Compose). -->
+    <style name="Theme.MetroStgo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
+
+    <!-- Splash con la animación del ícono Túnel (2,2 s) -->
+    <style name="Theme.MetroStgo.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_tunel</item>
+        <item name="windowSplashScreenAnimationDuration">2200</item>
+        <item name="postSplashScreenTheme">@style/Theme.MetroStgo</item>
+    </style>
+</resources>

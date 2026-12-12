@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opción 3 · Túnel · primer plano del ícono adaptable (108 dp). Fondo: #FFF8F6 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:name="tunnel">
+        <clip-path android:pathData="M28,84 L28,52 A26,26 0 0 1 80,52 L80,84 Z" />
+        <group android:name="train">
+            <path android:fillColor="#B3261E" android:pathData="M46,44 L62,44 A8,8 0 0 1 70,52 L70,72 A8,8 0 0 1 62,80 L46,80 A8,8 0 0 1 38,72 L38,52 A8,8 0 0 1 46,44 Z" />
+            <path android:fillColor="#FFDAD5" android:pathData="M45,48 L63,48 A3,3 0 0 1 66,51 L66,57 A3,3 0 0 1 63,60 L45,60 A3,3 0 0 1 42,57 L42,51 A3,3 0 0 1 45,48 Z" />
+            <path android:name="lights" android:fillColor="#FFE082"
+                android:pathData="M45,70m-2.8,0a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0 M63,70m-2.8,0a2.8,2.8 0 1,0 5.6,0a2.8,2.8 0 1,0 -5.6,0" />
+        </group>
+    </group>
+    <path android:name="arch" android:pathData="M28,82 L28,52 A26,26 0 0 1 80,52 L80,82"
+        android:strokeColor="#1C1B1F" android:strokeWidth="6" android:strokeLineCap="round" />
+    <path android:name="rail" android:pathData="M22,84 L86,84"
+        android:strokeColor="#1C1B1F" android:strokeWidth="3" android:strokeLineCap="round" />
+</vector>
