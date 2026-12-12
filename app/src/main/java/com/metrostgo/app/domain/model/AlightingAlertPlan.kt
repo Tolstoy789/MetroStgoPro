@@ -26,3 +26,10 @@ data class AlightingAlertPlan(
 }
 
 data class AlertStop(val stationId: String, val name: String, val minutesFromStart: Double, val isTransfer: Boolean = false)
+
+/** Si la alerta puede avisar: notificaciones activas y canal de alerta no silenciado. */
+enum class AlertReadiness {
+    READY,
+    NOTIFICATIONS_DISABLED,
+    ALERT_CHANNEL_DISABLED,
+}

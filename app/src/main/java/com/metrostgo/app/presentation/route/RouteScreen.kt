@@ -1,7 +1,9 @@
 package com.metrostgo.app.presentation.route
 
 import android.Manifest
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,12 +20,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.Train
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -50,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -57,10 +63,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
+import com.metrostgo.app.alert.AlightingAlertService
+import com.metrostgo.app.domain.model.AlertReadiness
 import com.metrostgo.app.domain.model.BestCarSource
 import com.metrostgo.app.domain.model.CarPosition
 import com.metrostgo.app.domain.model.ExpressMode
 import com.metrostgo.app.domain.model.ExpressType
+import com.metrostgo.app.domain.model.RouteNotice
 import com.metrostgo.app.domain.model.RouteResult
 import com.metrostgo.app.domain.model.RouteSegment
 import com.metrostgo.app.domain.model.Station
@@ -75,8 +84,12 @@ import com.metrostgo.app.presentation.components.formatClp
 import com.metrostgo.app.presentation.components.formatMinutes
 import com.metrostgo.app.presentation.map.MapRouteHighlight
 import com.metrostgo.app.presentation.map.MetroMap
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 private enum class PickerTarget { ORIGIN, DESTINATION }
+
+private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -89,7 +102,9 @@ fun RouteScreen(
 
     // POST_NOTIFICATIONS solo existe desde Android 13.
     val notificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS) { granted -> if (granted) viewModel.startAlert() }
+        rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS) { granted ->
+            if (granted) viewModel.startAlert() else viewModel.onNotificationPermissionDenied()
+        }
     } else {
         null
     }
@@ -116,6 +131,7 @@ fun RouteScreen(
             val route = state.route
             if (route != null) {
                 item { RouteSummary(route, state) }
+                items(route.notices) { notice -> RouteNoticeCard(notice) }
                 item {
                     MetroMap(
                         lines = state.lines,
@@ -166,6 +182,10 @@ fun RouteScreen(
                 }
             }
         }
+    }
+
+    state.alertBlocked?.let { reason ->
+        AlertBlockedDialog(reason, onDismiss = viewModel::dismissAlertBlocked)
     }
 
     picker?.let { target ->
@@ -388,4 +408,61 @@ private fun AlertButton(active: Boolean, stopsBefore: Int, onStart: () -> Unit, 
             Text("Activar alerta de bajada ($whenText)", Modifier.padding(start = 8.dp))
         }
     }
+}
+
+@Composable
+private fun RouteNoticeCard(notice: RouteNotice) {
+    val closingStyle = notice !is RouteNotice.HolidayNoExpress
+    val text = when (notice) {
+        is RouteNotice.MetroClosed -> {
+            val day = if (notice.opensAt.toLocalDate() == LocalDate.now()) "hoy" else "mañana"
+            "El Metro está cerrado ahora. Abre $day a las ${notice.opensAt.toLocalTime().format(hourFormat)}."
+        }
+        is RouteNotice.ArrivesAfterClosing ->
+            "Llegarías después del cierre (${notice.closingTime.format(hourFormat)}). Es probable que no alcances el último tren."
+        is RouteNotice.ClosingSoon ->
+            "Viajas cerca del cierre (${notice.closingTime.format(hourFormat)}): puede que no alcances todas las combinaciones."
+        is RouteNotice.HolidayNoExpress -> "Hoy es feriado (${notice.holidayName}): no hay Ruta Expresa."
+    }
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = if (closingStyle) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (closingStyle) Icons.Filled.NightsStay else Icons.Filled.EventBusy, contentDescription = null)
+            Text(text, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun AlertBlockedDialog(reason: AlertReadiness, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val message = when (reason) {
+        AlertReadiness.ALERT_CHANNEL_DISABLED ->
+            "Silenciaste las notificaciones de \"Alerta de bajada\". Actívalas para que la alerta pueda sonar."
+        else -> "Las notificaciones de la app están desactivadas, así que la alerta de bajada no podría avisarte."
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("La alerta no podría sonar") },
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(onClick = {
+                onDismiss()
+                val intent = if (reason == AlertReadiness.ALERT_CHANNEL_DISABLED) {
+                    Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        .putExtra(Settings.EXTRA_CHANNEL_ID, AlightingAlertService.CHANNEL_ALERT)
+                } else {
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                }
+                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }) { Text("Abrir ajustes") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
 }

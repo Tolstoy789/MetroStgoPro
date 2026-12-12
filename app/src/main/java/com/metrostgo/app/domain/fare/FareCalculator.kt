@@ -3,6 +3,7 @@ package com.metrostgo.app.domain.fare
 import com.metrostgo.app.domain.model.FareBlock
 import com.metrostgo.app.domain.model.FareProfile
 import com.metrostgo.app.domain.model.FareQuote
+import com.metrostgo.app.domain.routing.OperatingHours
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -23,6 +24,8 @@ import java.time.LocalTime
  */
 class FareCalculator(private val holidays: Set<LocalDate> = emptySet()) {
 
+    private val operatingHours = OperatingHours(holidays)
+
     fun blockAt(at: LocalDateTime): FareBlock? {
         val time = at.toLocalTime()
         if (!isOpen(at)) return null
@@ -34,15 +37,7 @@ class FareCalculator(private val holidays: Set<LocalDate> = emptySet()) {
         }
     }
 
-    fun isOpen(at: LocalDateTime): Boolean {
-        val time = at.toLocalTime()
-        val opening = when {
-            at.toLocalDate() in holidays || at.dayOfWeek == DayOfWeek.SUNDAY -> SUNDAY_OPENING
-            at.dayOfWeek == DayOfWeek.SATURDAY -> SATURDAY_OPENING
-            else -> WEEKDAY_OPENING
-        }
-        return !time.isBefore(opening) && !time.isAfter(CLOSING)
-    }
+    fun isOpen(at: LocalDateTime): Boolean = operatingHours.isOpen(at)
 
     fun quote(profile: FareProfile, at: LocalDateTime): FareQuote {
         val block = blockAt(at)
@@ -53,7 +48,8 @@ class FareCalculator(private val holidays: Set<LocalDate> = emptySet()) {
         }
         val notes = buildList {
             if (block == null) add("El Metro está cerrado a esta hora.")
-            if (isWeekendOrHoliday(at) && block != null) add("Fines de semana y festivos rige tarifa valle todo el día.")
+            if (at.toLocalDate() in holidays && block != null) add("Hoy es feriado: rige tarifa valle todo el día.")
+            else if (isWeekendOrHoliday(at) && block != null) add("Fines de semana y festivos rige tarifa valle todo el día.")
             if (profile == FareProfile.ADULTO_MAYOR_TAM) add("La TAM es válida solo para viajes en Metro.")
             if (profile == FareProfile.ADULTO_MAYOR_BIP) add("Permite viajes integrados con buses Red.")
             add("Combinar entre líneas de Metro no tiene costo adicional.")
@@ -73,9 +69,5 @@ class FareCalculator(private val holidays: Set<LocalDate> = emptySet()) {
             FareBlock.VALLE to 815,
             FareBlock.BAJO to 735,
         )
-        val WEEKDAY_OPENING: LocalTime = LocalTime.of(6, 0)
-        val SATURDAY_OPENING: LocalTime = LocalTime.of(6, 30)
-        val SUNDAY_OPENING: LocalTime = LocalTime.of(7, 30)
-        val CLOSING: LocalTime = LocalTime.of(23, 0)
     }
 }

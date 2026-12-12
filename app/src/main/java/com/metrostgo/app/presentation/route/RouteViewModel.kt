@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.metrostgo.app.domain.model.AlertReadiness
 import com.metrostgo.app.domain.model.CarPosition
 import com.metrostgo.app.domain.model.ExpressMode
 import com.metrostgo.app.domain.model.FareQuote
@@ -48,6 +49,8 @@ data class RouteUiState(
     val favoriteIds: Set<String> = emptySet(),
     val recentRoutes: List<RecentRoute> = emptyList(),
     val alertActive: Boolean = false,
+    /** Motivo por el que la alerta no puede sonar; la pantalla ofrece abrir los ajustes. */
+    val alertBlocked: AlertReadiness? = null,
     val preferences: UserPreferences = UserPreferences(),
 ) {
     val linesById: Map<LineId, MetroLine> = lines.associateBy { it.id }
@@ -97,6 +100,9 @@ class RouteViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs -> _uiState.update { it.copy(preferences = prefs) } }
         }
+        viewModelScope.launch {
+            alertScheduler.isActive.collect { active -> _uiState.update { it.copy(alertActive = active) } }
+        }
     }
 
     fun setOrigin(id: String) {
@@ -135,17 +141,29 @@ class RouteViewModel @Inject constructor(
 
     fun startAlert() {
         val route = _uiState.value.route ?: return
+        val readiness = alertScheduler.readiness()
+        if (readiness != AlertReadiness.READY) {
+            _uiState.update { it.copy(alertBlocked = readiness) }
+            return
+        }
         viewModelScope.launch {
             val prefs = _uiState.value.preferences
             val plan = buildAlertPlan(route, prefs.alertStopsBefore, prefs.alertVibrate)
             alertScheduler.start(plan)
-            _uiState.update { it.copy(alertActive = true) }
         }
+    }
+
+    /** El usuario negó el permiso de notificaciones (Android 13+). */
+    fun onNotificationPermissionDenied() {
+        _uiState.update { it.copy(alertBlocked = AlertReadiness.NOTIFICATIONS_DISABLED) }
+    }
+
+    fun dismissAlertBlocked() {
+        _uiState.update { it.copy(alertBlocked = null) }
     }
 
     fun stopAlert() {
         alertScheduler.stop()
-        _uiState.update { it.copy(alertActive = false) }
     }
 
     private fun recalculate() {

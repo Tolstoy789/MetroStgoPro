@@ -1,5 +1,6 @@
 package com.metrostgo.app.domain.usecase
 
+import com.metrostgo.app.data.repository.StaticHolidayCalendar
 import com.metrostgo.app.data.repository.StaticMetroNetworkRepository
 import com.metrostgo.app.domain.model.BestCarSource
 import com.metrostgo.app.domain.model.CarPosition
@@ -17,7 +18,7 @@ import org.junit.Test
 class FindRouteUseCaseTest {
 
     private val bestCars = FakeBestCarRepository()
-    private val useCase = FindRouteUseCase(StaticMetroNetworkRepository(), GetBestCarUseCase(bestCars))
+    private val useCase = FindRouteUseCase(StaticMetroNetworkRepository(), GetBestCarUseCase(bestCars), StaticHolidayCalendar())
 
     @Test
     fun `modo automatico activa expresa solo en punta`() = runTest {

@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// Firma fija opcional (CI): si existen estas variables, debug y release se firman con la misma llave,
+// así cada APK nuevo se instala encima del anterior sin perder datos. Sin ellas se usa la llave
+// de depuración de la máquina.
+val metroKeystore: File? = System.getenv("METRO_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+
 android {
     namespace = "com.metrostgo.app"
     // Compose 1.13 exige compilar contra Android 37.1 o superior (AAR metadata).
@@ -20,14 +25,30 @@ android {
         applicationId = "com.metrostgo.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // En CI cada compilación sube el versionCode, para que Android la reconozca como actualización.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
 
+    signingConfigs {
+        if (metroKeystore != null) {
+            create("metro") {
+                storeFile = metroKeystore
+                storePassword = System.getenv("METRO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("METRO_KEY_ALIAS") ?: "metrostgo"
+                keyPassword = System.getenv("METRO_KEY_PASSWORD") ?: System.getenv("METRO_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (metroKeystore != null) signingConfig = signingConfigs.getByName("metro")
+        }
         release {
+            if (metroKeystore != null) signingConfig = signingConfigs.getByName("metro")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

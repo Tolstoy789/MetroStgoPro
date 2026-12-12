@@ -39,6 +39,12 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 - Tarifas (metro.cl, desde feb-2026): Adulto punta $895 / valle $815 / bajo $735; TNE $260; escolar básica $0; Adulto Mayor TAM $260, bip! Adulto Mayor $390. Sábado, domingo y festivos: valle.
 - Horario de la red: L-V 06:00–23:00, sábado 06:30–23:00, domingo y festivos 07:30–23:00.
 - L7, L8 y L9 como líneas futuras punteadas, con ubicaciones aproximadas.
+- Feriados nacionales dic-2026 a dic-2027 (`ChileanHolidaysCatalog`): sin Ruta Expresa, tarifa valle y horario de domingo. Hay que actualizarlos cada año.
+
+## Operación
+- **Avisos de ruta:** Metro cerrado (con la próxima apertura), llegada después del cierre (23:00), combinaciones en la última media hora y feriado sin Ruta Expresa.
+- **Alerta de bajada:** wake lock parcial solo durante el viaje (sin él el temporizador se atrasa con la pantalla apagada), viaje guardado para retomarse si Android mata el proceso, y aviso antes de partir si las notificaciones o el canal "Alerta de bajada" están desactivados.
+- **Firma fija (opcional):** con los secrets `METRO_KEYSTORE_BASE64` y `METRO_KEYSTORE_PASSWORD` en GitHub, el CI firma debug y release con la misma llave, así cada APK se instala encima del anterior. El `versionCode` es el número de ejecución del CI.
 
 ### Datos provisorios (marcados en la app)
 - Servicios por estación: solo algunas conexiones intermodales; bicicleteros Línea Cero, ascensores y Bibliometro sin verificar.
@@ -47,4 +53,4 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 - Tiempos de viaje: modelo por distancia (42 km/h + 0,8 min por parada), no horarios oficiales.
 
 ## Tests
-`./gradlew :app:testDebugUnitTest` — 37 tests JVM: catálogo, motor de rutas (A* = Dijkstra, expresa Roja/Verde, cambio en estación Común, extensión L2, cambio L5), horario de expresa, tarifas, estaciones cercanas y plan de alerta.
+`./gradlew :app:testDebugUnitTest` — 44 tests JVM: catálogo, motor de rutas (A* = Dijkstra, expresa Roja/Verde, cambio en estación Común, extensión L2, cambio L5), horario de expresa, tarifas, feriados, avisos de cierre, estaciones cercanas y plan de alerta. GitHub Actions corre además `assembleDebug` y `assembleRelease` (R8) en cada push.

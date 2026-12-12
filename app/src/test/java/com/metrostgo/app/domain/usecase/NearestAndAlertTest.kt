@@ -1,5 +1,6 @@
 package com.metrostgo.app.domain.usecase
 
+import com.metrostgo.app.data.repository.StaticHolidayCalendar
 import com.metrostgo.app.data.repository.StaticMetroNetworkRepository
 import com.metrostgo.app.domain.model.GeoPoint
 import com.metrostgo.app.domain.model.RouteOptions
@@ -33,7 +34,7 @@ class NearestAndAlertTest {
     @Test
     fun `plan de alerta con combinacion`() = runTest {
         val route = (
-            FindRouteUseCase(repo, GetBestCarUseCase(FakeBestCarRepository()))(
+            FindRouteUseCase(repo, GetBestCarUseCase(FakeBestCarRepository()), StaticHolidayCalendar())(
                 "pajaritos", "plaza-de-puente-alto", RouteOptions(), LocalDateTime.of(2026, 12, 14, 12, 0),
             ) as RouteSearchResult.Found
             ).route

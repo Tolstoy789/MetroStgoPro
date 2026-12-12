@@ -6,6 +6,7 @@ import java.time.LocalDateTime
  * Resultado de un cálculo de ruta.
  *
  * @property expressActive true si la ruta se calculó con Ruta Expresa (horario punta o activación manual).
+ * @property notices Avisos operativos (cierre, feriado) para mostrar junto a la ruta.
  */
 data class RouteResult(
     val originId: String,
@@ -13,6 +14,7 @@ data class RouteResult(
     val segments: List<RouteSegment>,
     val expressActive: Boolean,
     val calculatedAt: LocalDateTime,
+    val notices: List<RouteNotice> = emptyList(),
 ) {
     init {
         require(segments.isNotEmpty()) { "Una ruta necesita al menos un tramo" }
