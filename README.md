@@ -1,33 +1,50 @@
 # MetroStgo Pro
 
-App Android personal para el Metro de Santiago: mapa vectorial, rutas con Ruta Expresa, estación más cercana, tarifas y alerta de bajada. Funciona sin conexión.
+App Android personal para el Metro de Santiago: mapa vectorial, rutas con Ruta Expresa, estación más cercana, ficha de estación, mejor vagón, tarifas y alerta de bajada. Funciona sin conexión.
 
 ## Stack
-Kotlin 2.5 · Jetpack Compose (Material 3, BOM 2026.12.00) · MVVM + Clean Architecture · Hilt 2.61 · Room 2.8 · DataStore 1.3 · Play Services Location 21.4 · AGP 9.5.3 · Gradle 9.6.0 · minSdk 26 · compile/targetSdk 37.
+Kotlin 2.5 · Jetpack Compose (Material 3, BOM 2026.12.00) · MVVM + Clean Architecture · Hilt 2.61 · Room 2.8 · DataStore 1.3 · Play Services Location 21.4 · Navigation Compose 2.10 (rutas tipadas) · AGP 9.5.3 · Gradle 9.6.0 · minSdk 26 · compile/targetSdk 37.
 
 ## Estructura (`com.metrostgo.app`)
 ```
-MetroStgoApp.kt / MainActivity.kt   Hilt + splash (ícono Túnel animado)
-di/                                 Módulos Hilt
+MetroStgoApp.kt / MainActivity.kt   Hilt, splash (ícono Túnel) y tema claro/oscuro
+di/                                 RepositoryModule (binds), StorageModule (Room, DataStore, Fused)
+alert/                              AlightingAlertService (servicio en primer plano) + controlador
 domain/
-  model/                            Station, MetroLine, ExpressType, RouteResult, RouteSegment, …
-  repository/                       Interfaces (MetroNetworkRepository)
-  usecase/                          (paso 3) rutas, cercanía, tarifas
+  model/                            Station, MetroLine, ExpressType, RouteResult, RouteSegment, Fare…, StationInfo…
+  routing/                          MetroGraph, RouteEngine (A*/Dijkstra), TravelTimeModel, ExpressSchedule
+  fare/                             FareCalculator (tramos punta/valle/bajo y perfiles)
+  usecase/                          FindRoute, GetBestCar, FindNearestStations, CalculateFare,
+                                    GetStationDetail, BuildAlightingAlertPlan
+  repository/                       Interfaces (red, preferencias, favoritos, mejor vagón, ubicación, alerta)
 data/
-  catalog/                          Catálogo offline de líneas y estaciones
-  repository/                       Implementaciones
-  local/                            (pasos siguientes) Room + DataStore
-  location/                         (paso 4) FusedLocationProviderClient
+  catalog/                          Catálogo offline de líneas, estaciones y servicios
+  repository/                       Repositorios estáticos (red y servicios)
+  local/                            Room (favoritas, recientes, mejor vagón) + DataStore (preferencias)
+  location/                         FusedLocationRepository
 presentation/
-  theme/                            Material 3 claro/oscuro
-  home/                             Pantalla provisoria de líneas
-  map/ route/ nearby/ station/ fare/ (pasos siguientes)
+  navigation/                       MetroApp (barra inferior) y destinos tipados
+  map/                              MetroMap (Canvas: zoom, pan, toque, ruta resaltada, futuras punteadas)
+  route/ nearby/ station/ fare/ settings/ components/ theme/
 ```
+
+## Cómo funciona la Ruta Expresa
+El grafo tiene, para L2, L4 y L5 en horario punta, dos capas: trenes Rojos (paran en Rojas y Comunes) y Verdes (Verdes y Comunes). Cambiar de capa solo es posible en una estación Común y cuesta `expressTrainChangePenaltyMinutes`; cambiar de línea cuesta `transferPenaltyMinutes` (configurable en Ajustes). A* usa como heurística la distancia en línea recta a la velocidad crucero, que nunca sobreestima, así que da el mismo resultado que Dijkstra (hay un test que lo comprueba).
+
+Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Siempre / Desactivada).
 
 ## Datos
 - 126 estaciones en servicio (L1, L2 hasta Hospital El Pino, L3 hasta Plaza Quilicura, L4, L4A, L5, L6) con coordenadas de Wikidata.
-- Ruta Expresa real de L2, L4 y L5 (horario punta L-V 06:00–09:00 y 18:00–21:00). L5 incluye el cambio vigente desde el 14-dic-2026. El tramo L2 La Cisterna–Hospital El Pino no tiene expresa.
-- L7, L8 y L9 como líneas futuras, con ubicaciones aproximadas.
+- Ruta Expresa real de L2, L4 y L5. L5 incluye el cambio vigente desde el 14-dic-2026. El tramo L2 La Cisterna–Hospital El Pino no tiene expresa.
+- Tarifas (metro.cl, desde feb-2026): Adulto punta $895 / valle $815 / bajo $735; TNE $260; escolar básica $0; Adulto Mayor TAM $260, bip! Adulto Mayor $390. Sábado, domingo y festivos: valle.
+- Horario de la red: L-V 06:00–23:00, sábado 06:30–23:00, domingo y festivos 07:30–23:00.
+- L7, L8 y L9 como líneas futuras punteadas, con ubicaciones aproximadas.
+
+### Datos provisorios (marcados en la app)
+- Servicios por estación: solo algunas conexiones intermodales; bicicleteros Línea Cero, ascensores y Bibliometro sin verificar.
+- Primer/último tren por estación: se usa el horario general de la red.
+- Mejor vagón: estimación genérica (vagones centrales) hasta que guardes tu propio dato desde la pantalla de ruta.
+- Tiempos de viaje: modelo por distancia (42 km/h + 0,8 min por parada), no horarios oficiales.
 
 ## Tests
-`./gradlew :app:testDebugUnitTest` valida la integridad del catálogo.
+`./gradlew :app:testDebugUnitTest` — 37 tests JVM: catálogo, motor de rutas (A* = Dijkstra, expresa Roja/Verde, cambio en estación Común, extensión L2, cambio L5), horario de expresa, tarifas, estaciones cercanas y plan de alerta.

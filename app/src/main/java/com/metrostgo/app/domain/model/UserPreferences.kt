@@ -1,0 +1,22 @@
+package com.metrostgo.app.domain.model
+
+/** Tema de la app. */
+enum class ThemeMode(val label: String) {
+    SYSTEM("Según el sistema"),
+    LIGHT("Claro"),
+    DARK("Oscuro"),
+}
+
+/** Preferencias del usuario guardadas en DataStore. */
+data class UserPreferences(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val expressMode: ExpressMode = ExpressMode.AUTO,
+    val transferPenaltyMinutes: Double = RouteOptions.DEFAULT_TRANSFER_PENALTY,
+    val fareProfile: FareProfile = FareProfile.ADULTO,
+    val alertStopsBefore: Int = 1,
+    val alertVibrate: Boolean = true,
+    val showFutureLines: Boolean = true,
+) {
+    val routeOptions: RouteOptions
+        get() = RouteOptions(expressMode = expressMode, transferPenaltyMinutes = transferPenaltyMinutes)
+}

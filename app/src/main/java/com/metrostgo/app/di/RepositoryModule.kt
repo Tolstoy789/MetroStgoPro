@@ -1,7 +1,19 @@
 package com.metrostgo.app.di
 
+import com.metrostgo.app.alert.AlightingAlertController
+import com.metrostgo.app.data.local.DataStoreUserPreferencesRepository
+import com.metrostgo.app.data.local.RoomBestCarRepository
+import com.metrostgo.app.data.local.RoomFavoritesRepository
+import com.metrostgo.app.data.location.FusedLocationRepository
 import com.metrostgo.app.data.repository.StaticMetroNetworkRepository
+import com.metrostgo.app.data.repository.StaticStationInfoRepository
+import com.metrostgo.app.domain.repository.AlightingAlertScheduler
+import com.metrostgo.app.domain.repository.BestCarRepository
+import com.metrostgo.app.domain.repository.FavoritesRepository
+import com.metrostgo.app.domain.repository.LocationRepository
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
+import com.metrostgo.app.domain.repository.StationInfoRepository
+import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -15,4 +27,28 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMetroNetworkRepository(impl: StaticMetroNetworkRepository): MetroNetworkRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindStationInfoRepository(impl: StaticStationInfoRepository): StationInfoRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFavoritesRepository(impl: RoomFavoritesRepository): FavoritesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBestCarRepository(impl: RoomBestCarRepository): BestCarRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserPreferencesRepository(impl: DataStoreUserPreferencesRepository): UserPreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLocationRepository(impl: FusedLocationRepository): LocationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAlightingAlertScheduler(impl: AlightingAlertController): AlightingAlertScheduler
 }
