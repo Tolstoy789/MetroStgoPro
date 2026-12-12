@@ -7,22 +7,49 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// Firma fija opcional (CI): si existen estas variables, debug y release se firman con la misma llave,
+// así cada APK nuevo se instala encima del anterior sin perder datos. Sin ellas se usa la llave
+// de depuración de la máquina.
+val metroKeystore: File? = System.getenv("METRO_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+
 android {
     namespace = "com.metrostgo.app"
-    compileSdk = 37
+    // Compose 1.13 exige compilar contra Android 37.1 o superior (AAR metadata).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.metrostgo.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // En CI cada compilación sube el versionCode, para que Android la reconozca como actualización.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
 
+    signingConfigs {
+        if (metroKeystore != null) {
+            create("metro") {
+                storeFile = metroKeystore
+                storePassword = System.getenv("METRO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("METRO_KEY_ALIAS") ?: "metrostgo"
+                keyPassword = System.getenv("METRO_KEY_PASSWORD") ?: System.getenv("METRO_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (metroKeystore != null) signingConfig = signingConfigs.getByName("metro")
+        }
         release {
+            // Sin llave fija se firma con la de depuración, para que el APK release igual se pueda instalar.
+            signingConfig = signingConfigs.getByName(if (metroKeystore != null) "metro" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -44,6 +71,13 @@ android {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+// Los tests validan data/metro-pack.json (el paquete que descarga la app).
+// Para regenerarlo desde los catálogos: ./gradlew :app:testDebugUnitTest -PwritePack
+tasks.withType<Test>().configureEach {
+    systemProperty("metro.pack.path", rootProject.file("data/metro-pack.json").absolutePath)
+    if (project.hasProperty("writePack")) systemProperty("metro.pack.write", "true")
 }
 
 dependencies {
@@ -69,6 +103,9 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    // Hilt 2.61 trae kotlin-metadata-jvm 2.4; Kotlin 2.5 necesita la versión 2.5 para el paso de agregación.
+    ksp(libs.kotlin.metadata.jvm)
+    annotationProcessor(libs.kotlin.metadata.jvm)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.navigation.compose)
 

@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Estación más cercana (paso 4): ubicación precisa o aproximada, a elección del usuario -->
+    <!-- Estación más cercana: ubicación precisa o aproximada, a elección del usuario -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <!-- Alerta de bajada (paso 4) -->
+    <!-- Alerta de bajada: notificación, vibración y servicio en primer plano -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Mantiene el procesador despierto solo durante un viaje con alerta, para que no se atrase -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Datos de la red actualizables: descarga data/metro-pack.json del repositorio (una vez al día) -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".MetroStgoApp"
@@ -26,5 +32,38 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".alert.AlightingAlertService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Alerta de bajada: cuenta las paradas estimadas de un viaje en Metro y avisa antes de llegar al destino." />
+        </service>
+
+        <!-- Compartir el registro de prueba de la detección de paradas (solo cuando el usuario lo pide) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
+
+        <!-- Widget: última estación más cercana calculada; al tocarlo abre Cercanas -->
+        <receiver
+            android:name=".quickaccess.NearestStationWidget"
+            android:exported="false"
+            android:label="@string/widget_nearest_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nearest_station_widget_info" />
+        </receiver>
     </application>
 </manifest>

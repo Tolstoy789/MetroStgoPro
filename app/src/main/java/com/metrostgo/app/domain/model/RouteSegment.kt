@@ -14,6 +14,7 @@ sealed interface RouteSegment {
      * @property trainRoute Ruta del tren con expresa activa ([ExpressType.ROJA], [ExpressType.VERDE]),
      * [ExpressType.COMUN] si cualquier tren sirve, o null sin expresa.
      * @property recommendedCar Mejor vagón para la siguiente combinación o salida, si se conoce.
+     * @property recommendedCarSource De dónde viene [recommendedCar] (dato del usuario o estimación provisoria).
      */
     data class Ride(
         val line: LineId,
@@ -25,6 +26,7 @@ sealed interface RouteSegment {
         override val durationMinutes: Double,
         val trainRoute: ExpressType? = null,
         val recommendedCar: CarPosition? = null,
+        val recommendedCarSource: BestCarSource? = null,
     ) : RouteSegment {
         init {
             require(stationIds.size >= 2) { "Un viaje necesita al menos dos estaciones" }
@@ -49,6 +51,10 @@ sealed interface RouteSegment {
      * Con [TransferReason.LINE_CHANGE] se cambia de [fromLine] a [toLine]. Con
      * [TransferReason.EXPRESS_TRAIN_CHANGE] la línea es la misma y se baja en una estación
      * Común para tomar el tren de la otra ruta (Roja ↔ Verde).
+     *
+     * @property durationMinutes [walkMinutes] más [waitMinutes].
+     * @property walkMinutes Caminata de un andén a otro (0 en un cambio de tren expreso).
+     * @property waitMinutes Espera media del próximo tren que sirve, según la frecuencia a esa hora.
      */
     data class Transfer(
         val stationId: String,
@@ -58,6 +64,8 @@ sealed interface RouteSegment {
         override val durationMinutes: Double,
         val fromTrainRoute: ExpressType? = null,
         val toTrainRoute: ExpressType? = null,
+        val walkMinutes: Double = 0.0,
+        val waitMinutes: Double = durationMinutes - walkMinutes,
     ) : RouteSegment
 }
 

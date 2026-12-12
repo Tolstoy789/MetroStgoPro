@@ -7,8 +7,7 @@ package com.metrostgo.app.domain.model
  * @property lines Líneas en servicio que pasan por la estación.
  * @property plannedLines Líneas futuras (L7, L8, L9) que tendrán parada aquí.
  * @property expressTypes Clasificación de Ruta Expresa por línea. Una estación sin entrada para
- * una línea con expresa (por ejemplo el tramo L2 La Cisterna–Hospital El Pino) es atendida por
- * todos los trenes.
+ * una línea con expresa es atendida por todos los trenes (como una Común).
  * @property isLocationApproximate true para estaciones futuras cuya ubicación es una estimación
  * a partir del cruce de calles anunciado.
  */
