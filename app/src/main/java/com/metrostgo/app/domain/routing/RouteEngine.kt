@@ -48,7 +48,7 @@ class RouteEngine(
 
         var reached: GraphNode? = null
         while (queue.isNotEmpty()) {
-            val (node, cost, _) = queue.poll()
+            val (node, cost, _) = queue.poll() ?: break
             if (cost > (best[node] ?: Double.MAX_VALUE)) continue
             if (node.stationId == destinationId) {
                 reached = node
