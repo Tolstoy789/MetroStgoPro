@@ -48,7 +48,8 @@ android {
             if (metroKeystore != null) signingConfig = signingConfigs.getByName("metro")
         }
         release {
-            if (metroKeystore != null) signingConfig = signingConfigs.getByName("metro")
+            // Sin llave fija se firma con la de depuración, para que el APK release igual se pueda instalar.
+            signingConfig = signingConfigs.getByName(if (metroKeystore != null) "metro" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

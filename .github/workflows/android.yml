@@ -43,6 +43,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --console=plain --stacktrace
+          ls -l app/build/outputs/apk/debug app/build/outputs/apk/release
 
       - name: Reporte de tests
         if: always()
