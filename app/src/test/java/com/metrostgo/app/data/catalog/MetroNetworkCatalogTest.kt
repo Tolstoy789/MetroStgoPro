@@ -8,7 +8,6 @@ import com.metrostgo.app.domain.model.LineStatus
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -71,11 +70,21 @@ class MetroNetworkCatalogTest {
     }
 
     @Test
-    fun `extension L2 a Hospital El Pino no tiene expresa`() {
-        listOf("el-bosque", "observatorio", "copa-lo-martinez", "hospital-el-pino").forEach {
-            assertNull(stations.getValue(it).expressTypeOn(LineId.L2))
-        }
+    fun `extension L2 a Hospital El Pino tiene expresa segun el GTFS`() {
         assertEquals(ExpressType.COMUN, stations.getValue("la-cisterna").expressTypeOn(LineId.L2))
+        assertEquals(ExpressType.ROJA, stations.getValue("el-bosque").expressTypeOn(LineId.L2))
+        assertEquals(ExpressType.VERDE, stations.getValue("observatorio").expressTypeOn(LineId.L2))
+        assertEquals(ExpressType.ROJA, stations.getValue("copa-lo-martinez").expressTypeOn(LineId.L2))
+        assertEquals(ExpressType.COMUN, stations.getValue("hospital-el-pino").expressTypeOn(LineId.L2))
+    }
+
+    @Test
+    fun `toda estacion de L2 L4 y L5 tiene clasificacion expresa`() {
+        listOf(LineId.L2, LineId.L4, LineId.L5).forEach { lineId ->
+            lines.first { it.id == lineId }.stationIds.forEach { id ->
+                assertNotNull("$id en ${lineId.code}", stations.getValue(id).expressTypeOn(lineId))
+            }
+        }
     }
 
     @Test

@@ -5,7 +5,8 @@ import com.metrostgo.app.domain.model.GeoPoint
 /**
  * Estimación de tiempos de viaje a partir de la distancia entre estaciones.
  *
- * Metro no publica tiempos por tramo, así que se usa un modelo simple:
+ * Es el respaldo de [TravelTimes]: los tiempos por tramo salen del horario oficial (GTFS de DTPM)
+ * cuando el paquete de datos lo trae, y este modelo cubre lo que falte. Es un modelo simple:
  * - [cruiseSpeedKmh]: velocidad media en movimiento entre estaciones.
  * - [stopPenaltyMinutes]: frenado, detención con puertas abiertas y aceleración en cada parada.
  * - [passThroughPenaltyMinutes]: pequeño costo al pasar sin detenerse por una estación (Ruta Expresa).
@@ -33,8 +34,6 @@ data class TravelTimeModel(
         return meters / metersPerMinute + stopPenaltyMinutes + skipped * passThroughPenaltyMinutes
     }
 
-    /** Cota inferior del tiempo entre dos puntos; sirve como heurística admisible para A*. */
-    fun lowerBoundMinutes(from: GeoPoint, to: GeoPoint): Double = from.distanceMetersTo(to) / metersPerMinute
 
     companion object {
         val DEFAULT = TravelTimeModel()
@@ -45,7 +44,20 @@ data class TravelTimeModel(
          */
         val ALERT = TravelTimeModel(cruiseSpeedKmh = 55.0, stopPenaltyMinutes = 0.54, passThroughPenaltyMinutes = 0.09)
 
+        /** Horario oficial en la alerta: el mismo margen del 10 %. */
+        const val ALERT_FACTOR = 0.9
+
         /** Combinaciones en la alerta: el mismo margen del 10 %. */
         const val ALERT_TRANSFER_FACTOR = 0.9
+
+        /**
+         * Velocidad para la heurística de A*: ningún tramo del horario oficial la alcanza en línea
+         * recta (el más rápido anda cerca de 60 km/h), así la heurística nunca sobreestima.
+         */
+        const val HEURISTIC_SPEED_KMH = 120.0
+
+        /** Cota inferior del tiempo entre dos puntos; sirve como heurística admisible para A*. */
+        fun lowerBoundMinutes(from: GeoPoint, to: GeoPoint): Double =
+            from.distanceMetersTo(to) / (HEURISTIC_SPEED_KMH * 1000.0 / 60.0)
     }
 }

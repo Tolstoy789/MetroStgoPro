@@ -4,16 +4,20 @@ import com.metrostgo.app.domain.model.ExpressType
 import com.metrostgo.app.domain.model.RouteResult
 import com.metrostgo.app.domain.model.RouteSearchResult
 import com.metrostgo.app.domain.model.RouteSegment
+import com.metrostgo.app.domain.model.TransferReason
 import java.time.LocalDateTime
 import java.util.PriorityQueue
 
 /**
- * Motor de rutas A* sobre [MetroGraph]. La heurística es la distancia en línea recta dividida
- * por la velocidad crucero (nunca sobreestima), así que el resultado es el mismo que Dijkstra
- * pero explorando menos nodos. Con `useHeuristic = false` se comporta como Dijkstra puro.
+ * Motor de rutas A* sobre [MetroGraph]. Minimiza el costo de cada tramo ([GraphEdge.cost]: tiempo
+ * más las preferencias) contando la espera inicial en el andén. La heurística es la distancia en
+ * línea recta a [TravelTimeModel.HEURISTIC_SPEED_KMH] (nunca sobreestima), así que el resultado es
+ * el mismo que Dijkstra pero explorando menos nodos. Con `useHeuristic = false` es Dijkstra puro.
+ *
+ * Al final ajusta las esperas al tren que realmente sirve: si cualquier tren sirve (entre
+ * estaciones Comunes) se espera medio intervalo; si hay que tomar uno Rojo o Verde, uno entero.
  */
 class RouteEngine(
-    private val timeModel: TravelTimeModel = TravelTimeModel.DEFAULT,
     private val useHeuristic: Boolean = true,
 ) {
 
@@ -33,7 +37,7 @@ class RouteEngine(
         if (startNodes.isEmpty()) return RouteSearchResult.NoPath
 
         val heuristic: (GraphNode) -> Double = if (useHeuristic) {
-            { node -> timeModel.lowerBoundMinutes(graph.stationsById.getValue(node.stationId).geo, destination.geo) }
+            { node -> TravelTimeModel.lowerBoundMinutes(graph.stationsById.getValue(node.stationId).geo, destination.geo) }
         } else {
             { 0.0 }
         }
@@ -42,8 +46,9 @@ class RouteEngine(
         val cameFrom = HashMap<GraphNode, Pair<GraphNode, GraphEdge>>()
         val queue = PriorityQueue<QueueEntry>(compareBy { it.priority })
         startNodes.forEach { node ->
-            best[node] = 0.0
-            queue.add(QueueEntry(node, 0.0, heuristic(node)))
+            val wait = graph.costs.waitMinutes(node.line, node.trainRoute)
+            best[node] = wait
+            queue.add(QueueEntry(node, wait, wait + heuristic(node)))
         }
 
         var reached: GraphNode? = null
@@ -55,7 +60,7 @@ class RouteEngine(
                 break
             }
             for (edge in graph.edgesFrom(node)) {
-                val candidate = cost + edge.minutes
+                val candidate = cost + edge.cost
                 if (candidate < (best[edge.to] ?: Double.MAX_VALUE)) {
                     best[edge.to] = candidate
                     cameFrom[edge.to] = node to edge
@@ -73,7 +78,9 @@ class RouteEngine(
             cursor = step.first
         }
 
-        val segments = buildSegments(graph, steps)
+        val segments = withWaits(graph, buildSegments(graph, steps))
+        val firstRide = segments.firstNotNullOf { it as? RouteSegment.Ride }
+        val headway = graph.costs.headwayMinutes(firstRide.line)
         return RouteSearchResult.Found(
             RouteResult(
                 originId = originId,
@@ -81,9 +88,28 @@ class RouteEngine(
                 segments = segments,
                 expressActive = graph.expressActive,
                 calculatedAt = calculatedAt,
+                initialWaitMinutes = graph.costs.waitMinutes(firstRide.line, firstRide.trainRoute),
+                originHeadwayMinutes = if (firstRide.trainRoute.needsSpecificTrain()) headway * 2 else headway,
             ),
         )
     }
+
+    /** Separa caminata y espera en cada combinación, con la espera del tren que realmente sirve. */
+    private fun withWaits(graph: MetroGraph, segments: List<RouteSegment>): List<RouteSegment> =
+        segments.mapIndexed { index, segment ->
+            if (segment !is RouteSegment.Transfer) return@mapIndexed segment
+            when (segment.reason) {
+                TransferReason.LINE_CHANGE -> {
+                    val next = segments.subList(index + 1, segments.size).firstNotNullOfOrNull { it as? RouteSegment.Ride }
+                    val walk = graph.costs.walkMinutes(segment.stationId, segment.fromLine, segment.toLine)
+                    val wait = graph.costs.waitMinutes(segment.toLine, next?.trainRoute ?: segment.toTrainRoute)
+                    segment.copy(durationMinutes = walk + wait, walkMinutes = walk, waitMinutes = wait)
+                }
+                TransferReason.EXPRESS_TRAIN_CHANGE -> segment.copy(walkMinutes = 0.0, waitMinutes = segment.durationMinutes)
+            }
+        }
+
+    private fun ExpressType?.needsSpecificTrain(): Boolean = this == ExpressType.ROJA || this == ExpressType.VERDE
 
     private fun buildSegments(graph: MetroGraph, steps: List<Pair<GraphNode, GraphEdge>>): List<RouteSegment> {
         val segments = mutableListOf<RouteSegment>()

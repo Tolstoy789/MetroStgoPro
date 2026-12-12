@@ -55,6 +55,8 @@ data class RouteUiState(
     /** Hora de salida elegida; null significa "ahora". */
     val departure: LocalDateTime? = null,
     val preferences: UserPreferences = UserPreferences(),
+    /** Versión del horario oficial con que se calculan los tiempos; null si se usa el modelo por distancia. */
+    val timetableFeed: String? = null,
 ) {
     val linesById: Map<LineId, MetroLine> = lines.associateBy { it.id }
     val stationsById: Map<String, Station> = stations.associateBy { it.id }
@@ -186,9 +188,10 @@ class RouteViewModel @Inject constructor(
             val options = state.preferences.routeOptions.copy(expressMode = state.expressMode)
             val result = findRoute(origin.id, destination.id, options, at)
             val fare = calculateFare(state.preferences.fareProfile, at)
+            val feed = networkRepository.getTimetable()?.feed
             _uiState.update {
                 when (result) {
-                    is RouteSearchResult.Found -> it.copy(isCalculating = false, route = result.route, fare = fare)
+                    is RouteSearchResult.Found -> it.copy(isCalculating = false, route = result.route, fare = fare, timetableFeed = feed)
                     RouteSearchResult.SameStation -> it.copy(isCalculating = false, route = null, message = "Origen y destino son la misma estación.")
                     RouteSearchResult.NoPath -> it.copy(isCalculating = false, route = null, message = "No encontramos una ruta.")
                     is RouteSearchResult.StationNotOperational ->

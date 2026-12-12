@@ -4,6 +4,7 @@ import com.metrostgo.app.domain.model.LineId
 import com.metrostgo.app.domain.model.MetroDataSet
 import com.metrostgo.app.domain.model.MetroLine
 import com.metrostgo.app.domain.model.Station
+import com.metrostgo.app.domain.model.Timetable
 import com.metrostgo.app.domain.repository.MetroDataProvider
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
 import java.text.Normalizer
@@ -42,6 +43,8 @@ class PackMetroNetworkRepository @Inject constructor(
     override suspend fun getStations(): List<Station> = index().data.stations
 
     override suspend fun getStation(id: String): Station? = index().stationsById[id]
+
+    override suspend fun getTimetable(): Timetable? = index().data.timetable
 
     override suspend fun searchStations(query: String): List<Station> {
         val needle = normalize(query)

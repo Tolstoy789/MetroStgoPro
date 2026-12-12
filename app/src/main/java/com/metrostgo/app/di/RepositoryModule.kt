@@ -7,7 +7,7 @@ import com.metrostgo.app.data.local.RoomFavoritesRepository
 import com.metrostgo.app.data.location.FusedLocationRepository
 import com.metrostgo.app.data.repository.PackHolidayCalendar
 import com.metrostgo.app.data.repository.PackMetroNetworkRepository
-import com.metrostgo.app.data.repository.StaticStationInfoRepository
+import com.metrostgo.app.data.repository.PackStationInfoRepository
 import com.metrostgo.app.domain.repository.AlightingAlertScheduler
 import com.metrostgo.app.domain.repository.BestCarRepository
 import com.metrostgo.app.domain.repository.FavoritesRepository
@@ -36,7 +36,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindStationInfoRepository(impl: StaticStationInfoRepository): StationInfoRepository
+    abstract fun bindStationInfoRepository(impl: PackStationInfoRepository): StationInfoRepository
 
     @Binds
     @Singleton

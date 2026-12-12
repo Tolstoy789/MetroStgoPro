@@ -29,6 +29,9 @@ data class NetworkDataInfo(
     val source: MetroDataSet.Source,
     val holidaysCoveredUntil: LocalDate,
     val status: DataUpdateStatus,
+    /** Versión del GTFS de los horarios oficiales y desde cuándo rige; null si el paquete no trae horario. */
+    val timetableFeed: String? = null,
+    val timetableValidFrom: LocalDate? = null,
 )
 
 @HiltViewModel
@@ -51,11 +54,13 @@ class SettingsViewModel @Inject constructor(
         repository.preferences.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserPreferences())
 
     val dataInfo: StateFlow<NetworkDataInfo> = combine(dataProvider.dataSet, dataUpdates.status) { data, status ->
-        NetworkDataInfo(data.version, data.source, data.holidaysCoveredUntil, status)
+        NetworkDataInfo(data.version, data.source, data.holidaysCoveredUntil, status, data.timetable?.feed, data.timetable?.validFrom)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        dataProvider.dataSet.value.let { NetworkDataInfo(it.version, it.source, it.holidaysCoveredUntil, dataUpdates.status.value) },
+        dataProvider.dataSet.value.let {
+            NetworkDataInfo(it.version, it.source, it.holidaysCoveredUntil, dataUpdates.status.value, it.timetable?.feed, it.timetable?.validFrom)
+        },
     )
 
     fun setTheme(mode: ThemeMode) = launch { repository.setThemeMode(mode) }

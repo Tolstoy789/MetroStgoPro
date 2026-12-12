@@ -3,6 +3,7 @@ package com.metrostgo.app.data.pack
 import com.metrostgo.app.data.catalog.ChileanHolidaysCatalog
 import com.metrostgo.app.data.catalog.MetroLinesCatalog
 import com.metrostgo.app.data.catalog.MetroStationsCatalog
+import com.metrostgo.app.data.catalog.MetroTimetableCatalog
 import com.metrostgo.app.domain.model.FareTable
 import com.metrostgo.app.domain.model.MetroDataSet
 import com.metrostgo.app.domain.repository.MetroDataProvider
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 object BundledData {
     /** Forma aaaammddnn: fecha del cambio y un correlativo del día. */
-    const val VERSION: Long = 2026121201
+    const val VERSION: Long = 2026121202
 
     val dataSet: MetroDataSet by lazy {
         MetroDataSet(
@@ -29,6 +30,11 @@ object BundledData {
             holidays = ChileanHolidaysCatalog.holidays.toSortedMap(),
             holidaysCoveredUntil = ChileanHolidaysCatalog.coveredUntil,
             fares = FareTable.DEFAULT,
+            timetable = DataPackCodec.decodeTimetable(
+                MetroTimetableCatalog.JSON,
+                MetroLinesCatalog.lines,
+                MetroStationsCatalog.stations,
+            ),
         )
     }
 }

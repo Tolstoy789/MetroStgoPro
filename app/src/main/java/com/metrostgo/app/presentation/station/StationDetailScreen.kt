@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrostgo.app.domain.model.DayType
 import com.metrostgo.app.domain.model.ExpressType
 import com.metrostgo.app.domain.model.StationDetail
 import com.metrostgo.app.domain.model.StationService
@@ -154,16 +155,18 @@ private fun StationDetailContent(detail: StationDetail, onRouteFrom: () -> Unit,
         }
 
         SectionCard("Primer y último tren") {
-            detail.info.hours.forEach { hours ->
-                Row {
-                    Text(hours.dayType.label, Modifier.weight(1f))
-                    Text("${hours.firstTrain.format(timeFormat)} – ${hours.lastTrain.format(timeFormat)}")
-                }
-            }
             if (detail.info.hoursAreProvisional) {
+                detail.info.hours.forEach { hours ->
+                    Row {
+                        Text(hours.dayType.label, Modifier.weight(1f))
+                        Text("${hours.firstTrain.format(timeFormat)} – ${hours.lastTrain.format(timeFormat)}")
+                    }
+                }
                 ProvisionalNotice(
                     "Horario general de la red (metro.cl). El paso exacto del primer y último tren por esta estación puede variar algunos minutos.",
                 )
+            } else {
+                OfficialHours(detail)
             }
         }
 
@@ -176,6 +179,46 @@ private fun StationDetailContent(detail: StationDetail, onRouteFrom: () -> Unit,
             if (station.isLocationApproximate) Text("Ubicación aproximada (estación futura).", style = MaterialTheme.typography.bodySmall)
         }
     }
+}
+
+/** Primer y último tren por línea y sentido, del horario oficial (GTFS de DTPM). */
+@Composable
+private fun OfficialHours(detail: StationDetail) {
+    val byDirection = detail.info.hours.groupBy { it.line to it.towardsStationId }
+    byDirection.entries.forEachIndexed { index, (key, hours) ->
+        val (lineId, towards) = key
+        val line = detail.lines.firstOrNull { it.id == lineId }
+        Row(
+            modifier = Modifier.padding(top = if (index == 0) 0.dp else 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (line != null) LineBadge(line.id, line.colorArgb)
+            Text(
+                "Dirección ${towards?.let { detail.terminalNames[it] ?: it }.orEmpty()}",
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
+        DayType.entries.forEach { day ->
+            val times = hours.firstOrNull { it.dayType == day }
+            Row {
+                Text(day.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    times?.let { "${it.firstTrain.format(timeFormat)} – ${it.lastTrain.format(timeFormat)}" } ?: "Sin dato",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (times == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+    val anyMissing = byDirection.values.any { hours -> DayType.entries.any { day -> hours.none { it.dayType == day } } }
+    Text(
+        "Horario oficial${detail.info.hoursSource?.let { ": $it" }.orEmpty()}. Son horas programadas: el tren puede pasar " +
+            "un par de minutos antes o después." +
+            if (anyMissing) " \"Sin dato\": el horario oficial no trae trenes con pasajeros aquí ese día; confírmalo en metro.cl." else "",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Suppress("DEPRECATION")

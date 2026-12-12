@@ -1,7 +1,6 @@
 package com.metrostgo.app.domain.routing
 
-import com.metrostgo.app.data.catalog.MetroLinesCatalog
-import com.metrostgo.app.data.catalog.MetroStationsCatalog
+import com.metrostgo.app.data.pack.BundledData
 import com.metrostgo.app.domain.model.ExpressType
 import com.metrostgo.app.domain.model.LineId
 import com.metrostgo.app.domain.model.RouteOptions
@@ -17,9 +16,11 @@ import org.junit.Test
 
 class RouteEngineTest {
 
-    private val lines = MetroLinesCatalog.lines
-    private val stations = MetroStationsCatalog.stations
-    private val now = LocalDateTime.of(2026, 12, 14, 7, 30)
+    private val data = BundledData.dataSet
+    private val lines = data.lines
+    private val stations = data.stations
+    private val now = LocalDateTime.of(2026, 12, 14, 7, 30) // lunes, punta
+    private val costs = NetworkCosts.at(data.timetable, now)
     private val engine = RouteEngine()
 
     private fun route(
@@ -28,8 +29,9 @@ class RouteEngineTest {
         express: Boolean = false,
         options: RouteOptions = RouteOptions(),
         engine: RouteEngine = this.engine,
+        costs: NetworkCosts = this.costs,
     ): RouteResult {
-        val graph = MetroGraph.build(lines, stations, options, express)
+        val graph = MetroGraph.build(lines, stations, options, express, costs)
         val result = engine.findRoute(graph, from, to, now)
         assertTrue("Sin ruta $from → $to: $result", result is RouteSearchResult.Found)
         return (result as RouteSearchResult.Found).route
@@ -48,8 +50,33 @@ class RouteEngineTest {
         )
         assertEquals(ride.stationIds, ride.stopIds)
         assertEquals("los-dominicos", ride.directionTerminalId)
-        // 5 tramos céntricos de L1 (2,6 km): unos 6 minutos con el modelo calibrado.
-        assertTrue("Duración ${r.totalMinutes}", r.totalMinutes in 5.0..9.0)
+        // GTFS: 30 s detenido en Los Héroes, 259 s en movimiento y 96 s en las 4 paradas
+        // intermedias = 6,4 min; más medio intervalo de espera en punta (L1 cada 1,7 min).
+        assertEquals(6.42, ride.durationMinutes, 0.01)
+        assertEquals(0.85, r.initialWaitMinutes, 0.01)
+        assertEquals(1.7, r.originHeadwayMinutes!!, 0.01)
+        assertEquals(7.27, r.totalMinutes, 0.01)
+    }
+
+    @Test
+    fun `sin horario oficial usa el modelo por distancia`() {
+        val r = route("los-heroes", "baquedano", costs = NetworkCosts.withoutTimetable())
+        // 5 tramos céntricos de L1 (2,6 km): unos 6 minutos con el modelo calibrado, más la espera típica.
+        assertTrue("Duración ${r.totalMinutes}", r.totalMinutes in 6.0..10.0)
+        assertEquals(NetworkCosts.DEFAULT_HEADWAY_MINUTES / 2, r.initialWaitMinutes, 1e-9)
+    }
+
+    @Test
+    fun `las combinaciones suman caminata del GTFS y espera segun la frecuencia`() {
+        val r = route("los-heroes", "plaza-de-armas") // L2 (o L1) y combinación a L5 o L3
+        assertTrue(r.lineChanges >= 1)
+        r.transfers.filter { it.reason == TransferReason.LINE_CHANGE }.forEach { t ->
+            assertEquals(t.walkMinutes + t.waitMinutes, t.durationMinutes, 1e-9)
+            assertTrue("${t.stationId}: ${t.walkMinutes}", t.walkMinutes in NetworkCosts.MIN_WALK_MINUTES..NetworkCosts.MAX_WALK_MINUTES)
+            assertEquals(costs.headwayMinutes(t.toLine) / 2, t.waitMinutes, 1e-9)
+        }
+        // Plaza de Armas L3↔L5 es de las combinaciones más largas (más de 4 min en el GTFS).
+        assertTrue(costs.walkMinutes("plaza-de-armas", LineId.L3, LineId.L5) > costs.walkMinutes("los-heroes", LineId.L1, LineId.L2) + 3)
     }
 
     @Test
@@ -144,10 +171,26 @@ class RouteEngineTest {
     }
 
     @Test
-    fun `extension L2 a Hospital El Pino la atienden todos los trenes`() {
+    fun `extension L2 entre comunes sirve cualquier tren`() {
         val ride = route("la-cisterna", "hospital-el-pino", express = true).rides.single()
         assertEquals(ExpressType.COMUN, ride.trainRoute)
-        assertEquals(ride.stationIds, ride.stopIds)
+        assertEquals(listOf("la-cisterna", "hospital-el-pino"), ride.stopIds)
+    }
+
+    @Test
+    fun `extension L2 de El Bosque roja a Observatorio verde cambia de tren`() {
+        val r = route("el-bosque", "observatorio", express = true)
+        assertTrue(r.expressTrainChanges.single().stationId in setOf("la-cisterna", "hospital-el-pino"))
+        // Sin expresa es un viaje directo de una parada.
+        assertEquals(0, route("el-bosque", "observatorio", express = false).transfers.size)
+    }
+
+    @Test
+    fun `con un tren rojo o verde en particular la espera es un intervalo entero`() {
+        val r = route("dorsal", "patronato", express = true)
+        assertEquals(ExpressType.ROJA, r.rides.single().trainRoute)
+        assertEquals(costs.headwayMinutes(LineId.L2), r.initialWaitMinutes, 1e-9)
+        assertEquals(2 * costs.headwayMinutes(LineId.L2), r.originHeadwayMinutes!!, 1e-9)
     }
 
     @Test
@@ -159,14 +202,14 @@ class RouteEngineTest {
 
     @Test
     fun `estaciones futuras y repetidas no tienen ruta`() {
-        val graph = MetroGraph.build(lines, stations, RouteOptions(), false)
+        val graph = MetroGraph.build(lines, stations, RouteOptions(), false, costs)
         assertEquals(RouteSearchResult.StationNotOperational("mapocho"), engine.findRoute(graph, "mapocho", "baquedano", now))
         assertEquals(RouteSearchResult.SameStation, engine.findRoute(graph, "baquedano", "baquedano", now))
     }
 
     @Test
     fun `toda la red esta conectada`() {
-        val graph = MetroGraph.build(lines, stations, RouteOptions(), true)
+        val graph = MetroGraph.build(lines, stations, RouteOptions(), true, costs)
         val origin = "los-heroes"
         stations.filter { it.isOperational && it.id != origin }.forEach {
             assertTrue(it.id, engine.findRoute(graph, origin, it.id, now) is RouteSearchResult.Found)

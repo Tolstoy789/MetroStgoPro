@@ -165,7 +165,9 @@ fun RouteScreen(
             val route = state.route
             if (route != null) {
                 item { RouteSummary(route, state) }
-                items(route.notices) { notice -> RouteNoticeCard(notice, isNow = state.departure == null) }
+                items(route.notices) { notice ->
+                    RouteNoticeCard(notice, isNow = state.departure == null, originName = state.name(route.originId), stationName = state::name)
+                }
                 item {
                     Column {
                         MetroMap(
@@ -217,9 +219,12 @@ fun RouteScreen(
                     }
                 }
                 item {
-                    ProvisionalNotice(
-                        "Tiempos estimados según la distancia entre estaciones. Mejor vagón: estimado hasta que guardes tu propio dato.",
-                    )
+                    val times = if (state.timetableFeed != null) {
+                        "Tiempos y esperas del horario oficial de Metro (${state.timetableFeed}); pueden cambiar con la demanda o un incidente."
+                    } else {
+                        "Tiempos estimados según la distancia entre estaciones."
+                    }
+                    ProvisionalNotice("$times Mejor vagón: estimado hasta que guardes tu propio dato.")
                 }
             } else if (state.recentRoutes.isNotEmpty() && !state.isCalculating) {
                 item { Text("Búsquedas recientes", style = MaterialTheme.typography.titleMedium) }
@@ -333,6 +338,12 @@ private fun RouteSummary(route: RouteResult, state: RouteUiState) {
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
             )
+            route.originHeadwayMinutes?.let { headway ->
+                Text(
+                    "Desde que llegas al andén: incluye ${formatMinutes(route.initialWaitMinutes)} de espera (pasa un tren cada ${formatMinutes(headway)}).",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             val changes = route.lineChanges
             val express = route.expressTrainChanges.size
             Text(
@@ -447,10 +458,16 @@ private fun TransferRow(transfer: RouteSegment.Transfer, state: RouteUiState) {
         when (transfer.reason) {
             TransferReason.LINE_CHANGE -> {
                 Icon(Icons.AutoMirrored.Filled.DirectionsWalk, contentDescription = null)
-                Text(
-                    "Combina a ${transfer.toLine.code} en ${state.name(transfer.stationId)} (+${formatMinutes(transfer.durationMinutes)})",
-                    modifier = Modifier.padding(start = 8.dp),
-                )
+                Column(Modifier.padding(start = 8.dp)) {
+                    Text("Combina a ${transfer.toLine.code} en ${state.name(transfer.stationId)} (+${formatMinutes(transfer.durationMinutes)})")
+                    if (transfer.walkMinutes > 0.0) {
+                        Text(
+                            "${formatMinutes(transfer.walkMinutes)} caminando y ${formatMinutes(transfer.waitMinutes)} de espera en el andén",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
             TransferReason.EXPRESS_TRAIN_CHANGE -> {
                 Icon(Icons.Filled.SyncAlt, contentDescription = null)
@@ -460,7 +477,8 @@ private fun TransferRow(transfer: RouteSegment.Transfer, state: RouteUiState) {
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        "Bájate del tren ${transfer.fromTrainRoute?.label ?: ""} y espera uno de ${transfer.toTrainRoute?.label ?: ""} en el mismo andén.",
+                        "Bájate del tren ${transfer.fromTrainRoute?.label ?: ""} y espera uno de ${transfer.toTrainRoute?.label ?: ""} " +
+                            "en el mismo andén (unos ${formatMinutes(transfer.durationMinutes)}).",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -487,14 +505,21 @@ private fun AlertButton(active: Boolean, stopsBefore: Int, onStart: () -> Unit, 
 }
 
 @Composable
-private fun RouteNoticeCard(notice: RouteNotice, isNow: Boolean) {
+private fun RouteNoticeCard(notice: RouteNotice, isNow: Boolean, originName: String, stationName: (String) -> String) {
     val closingStyle = notice !is RouteNotice.HolidayNoExpress
     val text = when (notice) {
         is RouteNotice.MetroClosed -> {
             val day = dayLabel(notice.opensAt.toLocalDate())
             val whenText = if (isNow) "ahora" else "a esa hora"
-            "El Metro está cerrado $whenText. Abre $day a las ${notice.opensAt.toLocalTime().format(hourFormat)}."
+            val opens = "El Metro está cerrado $whenText. Abre $day a las ${notice.opensAt.toLocalTime().format(hourFormat)}"
+            notice.firstTrain?.let { "$opens y tu primer tren pasa por $originName a las ${it.toLocalTime().format(hourFormat)}." } ?: "$opens."
         }
+        is RouteNotice.MissesLastTrain ->
+            "Podrías no alcanzar el último tren: según el horario oficial, el último de la ${notice.line.code} en tu dirección " +
+                "pasa por ${stationName(notice.stationId)} a las ${notice.lastDeparture.format(hourFormat)} y llegarías después."
+        is RouteNotice.LastTrainSoon ->
+            "Alcanzas por poco el último tren de la ${notice.line.code} en ${stationName(notice.stationId)} " +
+                "(${notice.lastDeparture.format(hourFormat)}): sal a más tardar a las ${notice.leaveBy.format(hourFormat)}."
         is RouteNotice.ArrivesAfterClosing ->
             "Llegarías después del cierre (${notice.closingTime.format(hourFormat)}). Es probable que no alcances el último tren."
         is RouteNotice.ClosingSoon ->

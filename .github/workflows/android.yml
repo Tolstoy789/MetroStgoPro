@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Script del horario oficial (GTFS)
+        run: node --test tools/gtfs/metro-timetable.test.mjs
+
       - name: JDK 21
         uses: actions/setup-java@v4
         with:

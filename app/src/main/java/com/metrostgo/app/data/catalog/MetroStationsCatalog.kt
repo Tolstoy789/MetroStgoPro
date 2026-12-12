@@ -11,8 +11,10 @@ import com.metrostgo.app.domain.model.Station
  *
  * Fuentes:
  * - Coordenadas de estaciones en servicio: Wikidata (consulta del 12-dic-2026).
- * - Ruta Expresa L2, L4 y L5: metro.cl / prensa; L5 incluye el cambio vigente desde el
- *   14-dic-2026 (Pedrero pasa a Roja, Mirador a Verde y Camino Agrícola a Común).
+ * - Ruta Expresa L2, L4 y L5: metro.cl / prensa, verificada con los viajes expresos del GTFS de
+ *   DTPM (14-nov-2026). La extensión de L2 tiene expresa: El Bosque y Copa Lo Martínez son Rojas,
+ *   Observatorio Verde y Hospital El Pino Común. L5 incluye el cambio vigente desde el
+ *   14-dic-2026 (Pedrero pasa a Roja, Mirador a Verde y Camino Agrícola a Común), posterior a ese GTFS.
  * - Estaciones futuras L7, L8 y L9: trazados anunciados por Metro; su ubicación es aproximada
  *   ([Station.isLocationApproximate]).
  *
@@ -395,6 +397,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.546416666, -70.666972222),
             grid = GridPosition(0.4225f, 0.7223f),
+            expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
             id = "observatorio",
@@ -402,6 +405,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.560416666, -70.670361111),
             grid = GridPosition(0.4081f, 0.7750f),
+            expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
             id = "copa-lo-martinez",
@@ -409,6 +413,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.57075, -70.67375),
             grid = GridPosition(0.3938f, 0.8139f),
+            expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
             id = "hospital-el-pino",
@@ -416,6 +421,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.582833333, -70.676472222),
             grid = GridPosition(0.3823f, 0.8594f),
+            expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
             id = "plaza-quilicura",

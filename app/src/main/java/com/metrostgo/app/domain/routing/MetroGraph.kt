@@ -18,7 +18,12 @@ data class GraphNode(val stationId: String, val line: LineId, val trainRoute: Ex
 
 sealed interface GraphEdge {
     val to: GraphNode
+
+    /** Minutos estimados del tramo: lo que se informa en la ruta. */
     val minutes: Double
+
+    /** Costo para elegir la ruta: [minutes] más la preferencia del usuario (por ejemplo, evitar combinaciones). */
+    val cost: Double get() = minutes
 
     /**
      * Viaje entre dos paradas consecutivas del mismo tren.
@@ -30,22 +35,31 @@ sealed interface GraphEdge {
         val passedStationIds: List<String>,
     ) : GraphEdge
 
-    /** Cambio de línea o de tren expreso dentro de la misma estación. */
+    /**
+     * Cambio de línea o de tren expreso dentro de la misma estación.
+     * @property minutes Caminata más espera del próximo tren.
+     * @property penalty Minutos extra que solo pesan al elegir la ruta.
+     */
     data class Transfer(
         override val to: GraphNode,
         override val minutes: Double,
         val reason: TransferReason,
-    ) : GraphEdge
+        val penalty: Double = 0.0,
+    ) : GraphEdge {
+        override val cost: Double get() = minutes + penalty
+    }
 }
 
 /**
- * Grafo ponderado de la red en servicio. Se construye para un conjunto de [RouteOptions] y un
- * estado de Ruta Expresa; con ~130 estaciones la construcción toma menos de un milisegundo.
+ * Grafo ponderado de la red en servicio. Se construye para un conjunto de [RouteOptions], un
+ * estado de Ruta Expresa y los [costs] de la hora de salida (tiempos del horario oficial,
+ * caminatas y frecuencias); con ~130 estaciones la construcción toma menos de un milisegundo.
  */
 class MetroGraph private constructor(
     val stationsById: Map<String, Station>,
     val linesById: Map<LineId, MetroLine>,
     val expressActive: Boolean,
+    val costs: NetworkCosts,
     private val adjacency: Map<GraphNode, List<GraphEdge>>,
 ) {
     val nodes: Set<GraphNode> get() = adjacency.keys
@@ -66,7 +80,7 @@ class MetroGraph private constructor(
             stations: List<Station>,
             options: RouteOptions,
             expressActive: Boolean,
-            timeModel: TravelTimeModel = TravelTimeModel.DEFAULT,
+            costs: NetworkCosts = NetworkCosts.withoutTimetable(),
         ): MetroGraph {
             val stationsById = stations.associateBy { it.id }
             val operational = lines.filter { it.isOperational }
@@ -86,33 +100,39 @@ class MetroGraph private constructor(
                     }
                     for ((a, b) in stops.zipWithNext()) {
                         val forward = line.stationsBetween(a, b)
-                        val minutes = timeModel.minutesBetweenStops(forward.map { stationsById.getValue(it).geo })
+                        val backward = forward.asReversed()
                         val nodeA = GraphNode(a, line.id, layer)
                         val nodeB = GraphNode(b, line.id, layer)
-                        addEdge(nodeA, GraphEdge.Ride(nodeB, minutes, forward.drop(1)))
-                        addEdge(nodeB, GraphEdge.Ride(nodeA, minutes, forward.asReversed().drop(1)))
+                        val minutesAB = costs.rideMinutes(line, forward.map(stationsById::getValue))
+                        val minutesBA = costs.rideMinutes(line, backward.map(stationsById::getValue))
+                        addEdge(nodeA, GraphEdge.Ride(nodeB, minutesAB, forward.drop(1)))
+                        addEdge(nodeB, GraphEdge.Ride(nodeA, minutesBA, backward.drop(1)))
                     }
                 }
 
-                // Cambio de tren Roja ↔ Verde: solo donde se detienen ambos (estaciones Común).
+                // Cambio de tren Roja ↔ Verde: solo donde se detienen ambos (estaciones Común). Los
+                // trenes se alternan, así que el de la otra ruta pasa un intervalo después.
                 if (layers.size == 2) {
+                    val wait = costs.headwayMinutes(line.id)
+                    val penalty = options.expressTrainChangePenaltyMinutes
                     line.stationIds
                         .filter { effectiveExpressType(stationsById.getValue(it), line.id) == ExpressType.COMUN }
                         .forEach { id ->
                             val roja = GraphNode(id, line.id, ExpressType.ROJA)
                             val verde = GraphNode(id, line.id, ExpressType.VERDE)
-                            val penalty = options.expressTrainChangePenaltyMinutes
-                            addEdge(roja, GraphEdge.Transfer(verde, penalty, TransferReason.EXPRESS_TRAIN_CHANGE))
-                            addEdge(verde, GraphEdge.Transfer(roja, penalty, TransferReason.EXPRESS_TRAIN_CHANGE))
+                            addEdge(roja, GraphEdge.Transfer(verde, wait, TransferReason.EXPRESS_TRAIN_CHANGE, penalty))
+                            addEdge(verde, GraphEdge.Transfer(roja, wait, TransferReason.EXPRESS_TRAIN_CHANGE, penalty))
                         }
                 }
             }
 
-            // Combinaciones entre líneas dentro de la misma estación.
+            // Combinaciones entre líneas dentro de la misma estación: caminata más espera del
+            // próximo tren de la otra línea.
             adjacency.keys.groupBy { it.stationId }.values.forEach { nodesHere ->
                 for (from in nodesHere) for (to in nodesHere) {
                     if (from.line != to.line) {
-                        addEdge(from, GraphEdge.Transfer(to, options.transferPenaltyMinutes, TransferReason.LINE_CHANGE))
+                        val minutes = costs.walkMinutes(from.stationId, from.line, to.line) + costs.waitMinutes(to.line, to.trainRoute)
+                        addEdge(from, GraphEdge.Transfer(to, minutes, TransferReason.LINE_CHANGE, options.transferPenaltyMinutes))
                     }
                 }
             }
@@ -121,6 +141,7 @@ class MetroGraph private constructor(
                 stationsById = stationsById,
                 linesById = operational.associateBy { it.id },
                 expressActive = expressActive,
+                costs = costs,
                 adjacency = adjacency,
             )
         }

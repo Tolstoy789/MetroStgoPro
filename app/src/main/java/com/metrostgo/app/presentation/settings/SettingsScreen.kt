@@ -74,9 +74,9 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 )
             }
 
-            SectionCard("Penalización por combinación") {
+            SectionCard("Preferencia por menos combinaciones") {
                 val minutes = prefs.transferPenaltyMinutes.roundToInt()
-                Text("$minutes min por cada cambio de línea")
+                Text(if (minutes == 0) "Sin preferencia: siempre la ruta más rápida" else "Evitar combinaciones que ahorran menos de $minutes min")
                 Slider(
                     value = prefs.transferPenaltyMinutes.toFloat(),
                     onValueChange = { viewModel.setTransferPenalty(it.roundToInt().toDouble()) },
@@ -84,7 +84,8 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                     steps = 14,
                 )
                 Text(
-                    "Súbela si prefieres rutas con menos combinaciones aunque tarden un poco más.",
+                    "La caminata y la espera de cada combinación ya se cuentan en el tiempo de viaje. Esto solo cambia " +
+                        "qué ruta se elige: súbela si prefieres combinar menos aunque tardes un poco más. No cambia el tiempo estimado.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -130,6 +131,12 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             SectionCard("Datos de la red") {
                 val status = dataInfo.status
                 Text("Versión ${dataInfo.version} (${dataInfo.source.label})")
+                dataInfo.timetableFeed?.let { feed ->
+                    Text(
+                        "Horarios oficiales: $feed" + dataInfo.timetableValidFrom?.let { ", vigente desde el ${it.format(DATE_FORMAT)}" }.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 Text(
                     status.lastCheckedAtMillis?.let { "Última revisión: ${formatInstant(it)}" } ?: "Aún no se ha revisado si hay datos nuevos",
                     style = MaterialTheme.typography.bodySmall,
@@ -141,7 +148,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                     if (status.isChecking) CircularProgressIndicator(Modifier.padding(start = 12.dp).size(20.dp), strokeWidth = 2.dp)
                 }
                 Text(
-                    "Estaciones, Ruta Expresa, feriados y tarifas se actualizan sin instalar otra versión. " +
+                    "Estaciones, Ruta Expresa, feriados, tarifas y horarios se actualizan sin instalar otra versión. " +
                         "Si no hay conexión o los datos publicados vienen con errores, se siguen usando los actuales.",
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -150,8 +157,9 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             SectionCard("Datos") {
                 OutlinedButton(onClick = viewModel::clearRecent) { Text("Borrar búsquedas recientes") }
                 Text(
-                    "Red y coordenadas: Wikidata (12-dic-2026). Ruta Expresa: Metro (L5 con el cambio del 14-dic-2026). " +
-                        "Tarifas y horarios: metro.cl. Servicios por estación, primer/último tren por estación y mejor vagón: provisorios.",
+                    "Red y coordenadas: Wikidata (12-dic-2026). Ruta Expresa: Metro y GTFS de DTPM (L5 con el cambio del 14-dic-2026). " +
+                        "Tiempos por tramo, frecuencias, combinaciones y primer/último tren: GTFS de DTPM. Tarifas y horario de la red: metro.cl. " +
+                        "Servicios por estación y mejor vagón: provisorios.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
