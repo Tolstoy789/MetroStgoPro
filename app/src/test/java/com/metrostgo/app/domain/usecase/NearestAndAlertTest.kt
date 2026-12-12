@@ -44,7 +44,11 @@ class NearestAndAlertTest {
         assertEquals("plaza-de-puente-alto", plan.stops.last().stationId)
         assertEquals("las-mercedes", plan.alertStop.stationId)
         assertTrue(plan.stops.zipWithNext().all { (a, b) -> b.minutesFromStart > a.minutesFromStart })
-        assertEquals(route.totalMinutes, plan.totalMinutes, 0.5)
+        // La alerta usa un modelo un 10 % más rápido que la ruta: si se equivoca, avisa antes.
+        assertTrue(
+            "${plan.totalMinutes} vs ${route.totalMinutes}",
+            plan.totalMinutes in (0.85 * route.totalMinutes)..(0.95 * route.totalMinutes),
+        )
         assertEquals(plan.stops.map { it.stationId }.distinct().size, plan.stops.size)
     }
 }

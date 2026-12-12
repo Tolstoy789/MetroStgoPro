@@ -1,7 +1,9 @@
 package com.metrostgo.app.presentation.settings
 
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.metrostgo.app.alert.MotionTestInfo
 import com.metrostgo.app.domain.model.ExpressMode
 import com.metrostgo.app.domain.model.MetroDataSet
 import com.metrostgo.app.domain.model.ThemeMode
@@ -36,7 +38,14 @@ class SettingsViewModel @Inject constructor(
     private val routeShortcuts: RouteShortcuts,
     dataProvider: MetroDataProvider,
     private val dataUpdates: MetroDataUpdates,
+    private val motionInfo: MotionTestInfo,
 ) : ViewModel() {
+
+    /** false si el teléfono no tiene acelerómetro lineal: la alerta usa solo el reloj. */
+    val motionSensorAvailable: Boolean = motionInfo.isSensorAvailable
+
+    /** Resumen del último viaje con detección de paradas (se lee al abrir Ajustes). */
+    val motionSummary: String? = motionInfo.lastSummary()
 
     val preferences: StateFlow<UserPreferences> =
         repository.preferences.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserPreferences())
@@ -57,6 +66,8 @@ class SettingsViewModel @Inject constructor(
     fun setShowFutureLines(show: Boolean) = launch { repository.setShowFutureLines(show) }
     fun setAutoUpdateData(enabled: Boolean) = launch { repository.setAutoUpdateData(enabled) }
     fun checkDataNow() = launch { dataUpdates.checkForUpdate(force = true) }
+    fun setDetectStops(enabled: Boolean) = launch { repository.setDetectStops(enabled) }
+    fun motionShareIntent(): Intent? = motionInfo.shareIntent()
     fun clearRecent() = launch {
         favoritesRepository.clearRecentRoutes()
         routeShortcuts.clear()

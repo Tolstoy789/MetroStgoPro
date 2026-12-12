@@ -20,6 +20,8 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.edit
 import com.metrostgo.app.MainActivity
 import com.metrostgo.app.R
+import com.metrostgo.app.domain.motion.MotionEvent
+import com.metrostgo.app.domain.motion.TripProgress
 import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +39,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Servicio en primer plano de la alerta de bajada.
  *
  * Bajo tierra no hay GPS confiable, así que el avance se estima con el tiempo transcurrido y
- * los minutos de cada parada. La acción "Pasé una estación" corrige el desfase.
+ * los minutos de cada parada ([TripProgress]). La acción "Pasé una estación" corrige el desfase
+ * y, si el usuario lo activó, también las paradas que detecta el acelerómetro
+ * ([MotionStopSource]), que solo pueden adelantar el aviso.
  *
  * Confiabilidad:
  * - Mantiene un wake lock parcial solo durante el viaje: sin él, con la pantalla apagada Android
@@ -50,8 +54,16 @@ class AlightingAlertService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
-    private val advanceSignals = Channel<Unit>(Channel.CONFLATED)
+    private val signals = Channel<TripSignal>(Channel.UNLIMITED)
     private var wakeLock: PowerManager.WakeLock? = null
+    private var motion: MotionStopSource? = null
+    private var motionLog: MotionTestLog.Session? = null
+
+    /** Lo que puede mover el viaje además del reloj. */
+    private sealed interface TripSignal {
+        data object ManualAdvance : TripSignal
+        data class Motion(val event: MotionEvent) : TripSignal
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -62,7 +74,7 @@ class AlightingAlertService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_ADVANCE -> {
-                advanceSignals.trySend(Unit)
+                signals.trySend(TripSignal.ManualAdvance)
                 return START_STICKY
             }
         }
@@ -74,7 +86,7 @@ class AlightingAlertService : Service() {
         }
 
         ensureChannels(this)
-        val remaining = ceil(trip.minutes.last() + trip.shiftMinutes - trip.elapsedMinutes()).toInt().coerceAtLeast(0)
+        val remaining = ceil(trip.minutes.last() + trip.progress.shiftMinutes - trip.elapsedMinutes()).toInt().coerceAtLeast(0)
         val inForeground = runCatching {
             ServiceCompat.startForeground(
                 this,
@@ -95,6 +107,9 @@ class AlightingAlertService : Service() {
         acquireWakeLock(trip)
         _running.value = true
         job?.cancel()
+        stopMotion()
+        // Señales que quedaron de un viaje anterior no deben mover este.
+        while (signals.tryReceive().isSuccess) Unit
         job = scope.launch { runTrip(trip) }
         return START_STICKY
     }
@@ -102,26 +117,40 @@ class AlightingAlertService : Service() {
     private suspend fun runTrip(initial: TripState) {
         var trip = initial
         val names = trip.names
-        val minutes = trip.minutes
+        val progress = TripProgress(trip.minutes, trip.alertIndex, trip.progress)
         // Al retomar tras un reinicio, empieza por la primera parada que aún no debería haber pasado.
-        var index = (1..names.lastIndex).firstOrNull { minutes[it] + trip.shiftMinutes > trip.elapsedMinutes() }
-            ?: names.lastIndex
-        while (index <= names.lastIndex) {
-            val remaining = ceil(minutes.last() + trip.shiftMinutes - trip.elapsedMinutes()).toInt().coerceAtLeast(0)
-            notify(ONGOING_ID, ongoingNotification(trip.destination, names[index], remaining))
-            val waitMillis = ((minutes[index] + trip.shiftMinutes - trip.elapsedMinutes()) * 60_000).toLong().coerceAtLeast(0)
-            val advanced = withTimeoutOrNull(waitMillis) { advanceSignals.receive() } != null
-            if (advanced) {
-                trip = trip.copy(shiftMinutes = trip.elapsedMinutes() - minutes[index])
-                trip.save(this)
+        progress.resume(trip.elapsedMinutes())
+        if (trip.detectStops) startMotion(trip)
+
+        while (!progress.isFinished) {
+            val deadline = progress.timerDeadline() ?: break
+            val remaining = ceil(trip.minutes.last() + progress.state.shiftMinutes - trip.elapsedMinutes()).toInt().coerceAtLeast(0)
+            notify(ONGOING_ID, ongoingNotification(trip.destination, names[progress.state.nextIndex], remaining))
+            val waitMillis = ((deadline - trip.elapsedMinutes()) * 60_000).toLong().coerceAtLeast(0)
+            val signal = withTimeoutOrNull(waitMillis) { signals.receive() }
+            val updates = when (signal) {
+                null -> progress.onTimer()
+                TripSignal.ManualAdvance -> progress.onManualAdvance(trip.elapsedMinutes())
+                is TripSignal.Motion -> {
+                    val event = signal.event
+                    val at = trip.minutesAt(event.atMillis)
+                    val shiftBefore = progress.state.shiftMinutes
+                    val outcome = when (event) {
+                        is MotionEvent.Arrival -> progress.onArrival(at)
+                        is MotionEvent.Departure -> progress.onDeparture(at)
+                    }
+                    motionLog?.event(event, at, outcome, shiftBefore)
+                    outcome.updates
+                }
             }
-            if (!trip.alerted && index >= trip.alertIndex) {
-                trip = trip.copy(alerted = true)
-                trip.save(this)
-                notify(ALERT_ID, alertNotification(trip.destination, names[index], names.lastIndex - index))
-                if (trip.vibrate) vibrate()
+            trip = trip.copy(progress = progress.state)
+            trip.save(this)
+            for (update in updates) {
+                if (update is TripProgress.Update.Alert) {
+                    notify(ALERT_ID, alertNotification(trip.destination, names[update.stopIndex], update.stopsLeft))
+                    if (trip.vibrate) vibrate()
+                }
             }
-            index++
         }
         if (trip.alertIndex < names.lastIndex) {
             notify(ALERT_ID, alertNotification(trip.destination, trip.destination, 0))
@@ -129,8 +158,32 @@ class AlightingAlertService : Service() {
         stopAlert(keepAlert = true)
     }
 
+    private fun startMotion(trip: TripState) {
+        stopMotion()
+        val log = MotionTestLog.start(this, trip.names, trip.minutes, trip.startedAtMillis)
+        val source = MotionStopSource(this)
+        val started = source.start(
+            onEvent = { event -> signals.trySend(TripSignal.Motion(event)) },
+            onSecond = log?.let { session -> session::second },
+        )
+        if (!started) {
+            log?.close()
+            return
+        }
+        motion = source
+        motionLog = log
+    }
+
+    private fun stopMotion() {
+        motion?.stop()
+        motion = null
+        motionLog?.close()
+        motionLog = null
+    }
+
     private fun stopAlert(keepAlert: Boolean = false) {
         job?.cancel()
+        stopMotion()
         TripState.clear(this)
         releaseWakeLock()
         _running.value = false
@@ -141,6 +194,7 @@ class AlightingAlertService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        stopMotion()
         releaseWakeLock()
         _running.value = false
         super.onDestroy()
@@ -148,7 +202,7 @@ class AlightingAlertService : Service() {
 
     private fun acquireWakeLock(trip: TripState) {
         if (wakeLock?.isHeld == true) return
-        val remainingMillis = ((trip.minutes.last() + trip.shiftMinutes - trip.elapsedMinutes()) * 60_000).toLong()
+        val remainingMillis = ((trip.minutes.last() + trip.progress.shiftMinutes - trip.elapsedMinutes()) * 60_000).toLong()
         val timeout = (remainingMillis + WAKE_LOCK_MARGIN_MILLIS).coerceIn(60_000L, WAKE_LOCK_MAX_MILLIS)
         val powerManager = getSystemService(PowerManager::class.java)
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MetroStgo:alerta-bajada").apply {
@@ -244,10 +298,12 @@ class AlightingAlertService : Service() {
         val alertIndex: Int,
         val vibrate: Boolean,
         val startedAtMillis: Long,
-        val shiftMinutes: Double = 0.0,
-        val alerted: Boolean = false,
+        val detectStops: Boolean = false,
+        val progress: TripProgress.State = TripProgress.State(),
     ) {
-        fun elapsedMinutes(): Double = (System.currentTimeMillis() - startedAtMillis) / 60_000.0
+        fun elapsedMinutes(): Double = minutesAt(System.currentTimeMillis())
+
+        fun minutesAt(atMillis: Long): Double = (atMillis - startedAtMillis) / 60_000.0
 
         fun save(context: Context) {
             prefs(context).edit {
@@ -257,8 +313,15 @@ class AlightingAlertService : Service() {
                 putInt(KEY_ALERT_INDEX, alertIndex)
                 putBoolean(KEY_VIBRATE, vibrate)
                 putLong(KEY_STARTED_AT, startedAtMillis)
-                putString(KEY_SHIFT, shiftMinutes.toString())
-                putBoolean(KEY_ALERTED, alerted)
+                putBoolean(KEY_DETECT, detectStops)
+                putString(KEY_SHIFT, progress.shiftMinutes.toString())
+                putInt(KEY_NEXT, progress.nextIndex)
+                putInt(KEY_CONFIRMED, progress.lastConfirmedIndex)
+                putString(KEY_CONFIRMED_AT, progress.lastConfirmedAtMinutes.toString())
+                putBoolean(KEY_ALERTED, progress.alerted)
+                putBoolean(KEY_CALIBRATED, progress.originCalibrated)
+                putInt(KEY_ARRIVALS, progress.arrivalsDetected)
+                putInt(KEY_ADVANCED, progress.advancedByDetection)
             }
         }
 
@@ -271,8 +334,15 @@ class AlightingAlertService : Service() {
             private const val KEY_ALERT_INDEX = "alert_index"
             private const val KEY_VIBRATE = "vibrate"
             private const val KEY_STARTED_AT = "started_at"
+            private const val KEY_DETECT = "detect_stops"
             private const val KEY_SHIFT = "shift"
+            private const val KEY_NEXT = "next_index"
+            private const val KEY_CONFIRMED = "last_confirmed"
+            private const val KEY_CONFIRMED_AT = "last_confirmed_at"
             private const val KEY_ALERTED = "alerted"
+            private const val KEY_CALIBRATED = "origin_calibrated"
+            private const val KEY_ARRIVALS = "arrivals_detected"
+            private const val KEY_ADVANCED = "advanced_by_detection"
 
             private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -288,6 +358,7 @@ class AlightingAlertService : Service() {
                     alertIndex = intent.getIntExtra(EXTRA_ALERT_INDEX, names.lastIndex).coerceIn(1, names.lastIndex),
                     vibrate = intent.getBooleanExtra(EXTRA_VIBRATE, true),
                     startedAtMillis = intent.getLongExtra(EXTRA_STARTED_AT, System.currentTimeMillis()),
+                    detectStops = intent.getBooleanExtra(EXTRA_DETECT_STOPS, false),
                 )
             }
 
@@ -297,6 +368,16 @@ class AlightingAlertService : Service() {
                 val minutes = p.getString(KEY_MINUTES, null)?.split(SEPARATOR)?.mapNotNull { it.toDoubleOrNull() } ?: return null
                 val destination = p.getString(KEY_DESTINATION, null) ?: return null
                 if (names.size < 2 || names.size != minutes.size) return null
+                val progress = TripProgress.State(
+                    shiftMinutes = p.getString(KEY_SHIFT, null)?.toDoubleOrNull() ?: 0.0,
+                    nextIndex = p.getInt(KEY_NEXT, 1).coerceIn(1, names.lastIndex),
+                    lastConfirmedIndex = p.getInt(KEY_CONFIRMED, 0).coerceIn(0, names.lastIndex),
+                    lastConfirmedAtMinutes = p.getString(KEY_CONFIRMED_AT, null)?.toDoubleOrNull() ?: 0.0,
+                    alerted = p.getBoolean(KEY_ALERTED, false),
+                    originCalibrated = p.getBoolean(KEY_CALIBRATED, false),
+                    arrivalsDetected = p.getInt(KEY_ARRIVALS, 0),
+                    advancedByDetection = p.getInt(KEY_ADVANCED, 0),
+                )
                 val trip = TripState(
                     names = names,
                     minutes = minutes,
@@ -304,11 +385,11 @@ class AlightingAlertService : Service() {
                     alertIndex = p.getInt(KEY_ALERT_INDEX, names.lastIndex).coerceIn(1, names.lastIndex),
                     vibrate = p.getBoolean(KEY_VIBRATE, true),
                     startedAtMillis = p.getLong(KEY_STARTED_AT, 0L),
-                    shiftMinutes = p.getString(KEY_SHIFT, null)?.toDoubleOrNull() ?: 0.0,
-                    alerted = p.getBoolean(KEY_ALERTED, false),
+                    detectStops = p.getBoolean(KEY_DETECT, false),
+                    progress = progress,
                 )
                 // Un viaje que ya debió terminar hace rato no se retoma.
-                val overdue = trip.elapsedMinutes() > minutes.last() + trip.shiftMinutes + STALE_TRIP_MINUTES
+                val overdue = trip.elapsedMinutes() > minutes.last() + progress.shiftMinutes + STALE_TRIP_MINUTES
                 return if (trip.startedAtMillis == 0L || overdue) null else trip
             }
 
@@ -326,6 +407,7 @@ class AlightingAlertService : Service() {
         const val EXTRA_ALERT_INDEX = "alert_index"
         const val EXTRA_VIBRATE = "vibrate"
         const val EXTRA_STARTED_AT = "started_at"
+        const val EXTRA_DETECT_STOPS = "detect_stops"
 
         const val CHANNEL_TRIP = "trip_progress"
         const val CHANNEL_ALERT = "alighting_alert"

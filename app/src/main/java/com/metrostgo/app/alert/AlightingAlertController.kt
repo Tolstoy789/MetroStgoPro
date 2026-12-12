@@ -40,6 +40,7 @@ class AlightingAlertController @Inject constructor(
             .putExtra(AlightingAlertService.EXTRA_ALERT_INDEX, alertIndex)
             .putExtra(AlightingAlertService.EXTRA_VIBRATE, plan.vibrate)
             .putExtra(AlightingAlertService.EXTRA_STARTED_AT, System.currentTimeMillis())
+            .putExtra(AlightingAlertService.EXTRA_DETECT_STOPS, plan.detectStops && MotionStopSource.isAvailable(context))
         ContextCompat.startForegroundService(context, intent)
     }
 

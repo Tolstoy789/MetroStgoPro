@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -44,6 +45,7 @@ import kotlin.math.roundToInt
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
     val dataInfo by viewModel.dataInfo.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     MetroScaffold(
         title = "Ajustes",
@@ -97,6 +99,28 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                     steps = 2,
                 )
                 SwitchRow("Vibrar", prefs.alertVibrate, viewModel::setAlertVibrate)
+                SwitchRow(
+                    "Corregir con el movimiento del teléfono (beta)",
+                    prefs.detectStops && viewModel.motionSensorAvailable,
+                    viewModel::setDetectStops,
+                    enabled = viewModel.motionSensorAvailable,
+                )
+                Text(
+                    if (viewModel.motionSensorAvailable) {
+                        "Detecta cuando el tren frena y se detiene: adelanta el aviso si el tren va más rápido de lo " +
+                            "estimado y descuenta la espera en el andén. Una parada mal detectada nunca lo atrasa. " +
+                            "Está en prueba: después de un viaje, comparte el registro para ajustarla."
+                    } else {
+                        "Este teléfono no tiene el sensor de aceleración lineal: la alerta usa solo el reloj."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                viewModel.motionSummary?.let { summary ->
+                    Text("Último viaje con detección: $summary", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { viewModel.motionShareIntent()?.let { context.startActivity(it) } }) {
+                        Text("Compartir registro")
+                    }
+                }
             }
 
             SectionCard("Mapa") {
@@ -160,9 +184,9 @@ private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }

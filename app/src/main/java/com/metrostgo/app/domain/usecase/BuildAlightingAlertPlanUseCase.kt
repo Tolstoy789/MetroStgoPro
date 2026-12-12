@@ -11,14 +11,20 @@ import javax.inject.Inject
 
 /**
  * Convierte una ruta en el plan de la alerta de bajada: cada parada del tren con el minuto
- * estimado en que se llega, sumando también el tiempo de las combinaciones.
+ * estimado en que se llega, sumando también el tiempo de las combinaciones. Usa
+ * [TravelTimeModel.ALERT], algo más rápido que el de la ruta, para que el aviso se adelante.
  */
 class BuildAlightingAlertPlanUseCase @Inject constructor(
     private val networkRepository: MetroNetworkRepository,
 ) {
-    private val timeModel = TravelTimeModel.DEFAULT
+    private val timeModel = TravelTimeModel.ALERT
 
-    suspend operator fun invoke(route: RouteResult, alertStopsBefore: Int, vibrate: Boolean): AlightingAlertPlan {
+    suspend operator fun invoke(
+        route: RouteResult,
+        alertStopsBefore: Int,
+        vibrate: Boolean,
+        detectStops: Boolean = false,
+    ): AlightingAlertPlan {
         val stations = networkRepository.getStations().associateBy { it.id }
         val stops = mutableListOf<AlertStop>()
         var minutes = 0.0
@@ -26,7 +32,7 @@ class BuildAlightingAlertPlanUseCase @Inject constructor(
 
         for (segment in route.segments) {
             when (segment) {
-                is RouteSegment.Transfer -> minutes += segment.durationMinutes
+                is RouteSegment.Transfer -> minutes += segment.durationMinutes * TravelTimeModel.ALERT_TRANSFER_FACTOR
                 is RouteSegment.Ride -> {
                     if (stops.isEmpty()) {
                         stops += AlertStop(segment.fromStationId, stations.getValue(segment.fromStationId).name, 0.0)
@@ -52,6 +58,7 @@ class BuildAlightingAlertPlanUseCase @Inject constructor(
             stops = stops,
             alertStopsBefore = alertStopsBefore,
             vibrate = vibrate,
+            detectStops = detectStops,
         )
     }
 }

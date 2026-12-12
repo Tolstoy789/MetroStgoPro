@@ -17,4 +17,5 @@ interface UserPreferencesRepository {
     suspend fun setAlertVibrate(enabled: Boolean)
     suspend fun setShowFutureLines(show: Boolean)
     suspend fun setAutoUpdateData(enabled: Boolean)
+    suspend fun setDetectStops(enabled: Boolean)
 }

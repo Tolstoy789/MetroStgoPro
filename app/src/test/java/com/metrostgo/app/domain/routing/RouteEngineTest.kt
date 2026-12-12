@@ -48,7 +48,8 @@ class RouteEngineTest {
         )
         assertEquals(ride.stationIds, ride.stopIds)
         assertEquals("los-dominicos", ride.directionTerminalId)
-        assertTrue("Duración ${r.totalMinutes}", r.totalMinutes in 6.5..12.0)
+        // 5 tramos céntricos de L1 (2,6 km): unos 6 minutos con el modelo calibrado.
+        assertTrue("Duración ${r.totalMinutes}", r.totalMinutes in 5.0..9.0)
     }
 
     @Test

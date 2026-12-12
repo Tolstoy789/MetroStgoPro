@@ -158,7 +158,7 @@ class RouteViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val prefs = _uiState.value.preferences
-            val plan = buildAlertPlan(route, prefs.alertStopsBefore, prefs.alertVibrate)
+            val plan = buildAlertPlan(route, prefs.alertStopsBefore, prefs.alertVibrate, prefs.detectStops)
             alertScheduler.start(plan)
         }
     }

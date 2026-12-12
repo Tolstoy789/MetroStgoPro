@@ -9,11 +9,12 @@ Kotlin 2.5 · Jetpack Compose (Material 3, BOM 2026.12.00) · MVVM + Clean Archi
 ```
 MetroStgoApp.kt / MainActivity.kt   Hilt, splash (ícono Túnel) y tema claro/oscuro
 di/                                 RepositoryModule (binds), StorageModule (Room, DataStore, Fused), DataPackModule
-alert/                              AlightingAlertService (servicio en primer plano) + controlador
+alert/                              AlightingAlertService (servicio en primer plano), controlador, sensor y registro de prueba
 quickaccess/                        Atajos de ruta del ícono y widget "Estación más cercana"
 domain/
   model/                            Station, MetroLine, ExpressType, RouteResult, RouteSegment, Fare…, StationInfo…
   routing/                          MetroGraph, RouteEngine (A*/Dijkstra), TravelTimeModel, ExpressSchedule
+  motion/                           StopDetector (llegadas y partidas con el acelerómetro), TripProgress
   fare/                             FareCalculator (tramos punta/valle/bajo y perfiles)
   usecase/                          FindRoute, GetBestCar, FindNearestStations, CalculateFare,
                                     GetStationDetail, BuildAlightingAlertPlan
@@ -45,7 +46,8 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 
 ## Operación
 - **Avisos de ruta:** Metro cerrado (con la próxima apertura), llegada después del cierre (23:00), combinaciones en la última media hora y feriado sin Ruta Expresa.
-- **Alerta de bajada:** wake lock parcial solo durante el viaje (sin él el temporizador se atrasa con la pantalla apagada), viaje guardado para retomarse si Android mata el proceso, y aviso antes de partir si las notificaciones o el canal "Alerta de bajada" están desactivados.
+- **Alerta de bajada:** wake lock parcial solo durante el viaje (sin él el temporizador se atrasa con la pantalla apagada), viaje guardado para retomarse si Android mata el proceso, y aviso antes de partir si las notificaciones o el canal "Alerta de bajada" están desactivados. Sus tiempos usan un modelo un 10 % más rápido que el de la ruta, para que un error adelante el aviso en vez de atrasarlo.
+- **Detección de paradas (beta, se activa en Ajustes):** con el acelerómetro lineal reconoce cuando el tren frena y queda detenido, y cuando parte. Una llegada solo puede adelantar el aviso (si el tren va más rápido de lo estimado); la partida desde el origen descuenta la espera en el andén. Cada viaje deja un registro en `sensor-logs/ultimo-viaje.csv` (sin ubicación) que se puede compartir desde Ajustes para ajustar los umbrales.
 - **Hora de salida:** "Salir ahora" o elegir día (hasta 6 días adelante) y hora; recalcula expresa, tarifa y avisos para ese momento. La alerta de bajada solo se activa con "Salir ahora".
 - **Mapa en la ruta:** dentro de la lista se mueve con dos dedos (un dedo desplaza la pantalla) y tiene botón de pantalla completa con zoom y grilla.
 - **Atajos y widget:** al mantener presionado el ícono aparecen las últimas rutas (abren la app con origen y destino listos). El widget muestra la última estación más cercana calculada y al tocarlo abre Cercanas, que la actualiza; no usa ubicación en segundo plano.
@@ -56,7 +58,7 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 - Servicios por estación: solo algunas conexiones intermodales; bicicleteros Línea Cero, ascensores y Bibliometro sin verificar.
 - Primer/último tren por estación: se usa el horario general de la red.
 - Mejor vagón: estimación genérica (vagones centrales) hasta que guardes tu propio dato desde la pantalla de ruta.
-- Tiempos de viaje: modelo por distancia (42 km/h + 0,8 min por parada), no horarios oficiales.
+- Tiempos de viaje: modelo por distancia (50 km/h + 0,6 min por parada), calibrado con L6 Cerrillos–Los Leones (~21 min) y L3 Los Libertadores–Fernando Castillo Velasco (~30 min); no son horarios oficiales.
 
 ### Publicar datos nuevos
 1. Edita `data/metro-pack.json` (una estación, una clasificación de Ruta Expresa, los feriados del año siguiente, una tarifa).
@@ -66,4 +68,4 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 Si el cambio va además en los catálogos del código, sube `BundledData.VERSION` y regenera el archivo con `./gradlew :app:testDebugUnitTest -PwritePack`. Un test exige que el archivo nunca quede atrás de los datos embebidos.
 
 ## Tests
-`./gradlew :app:testDebugUnitTest` — 68 tests JVM: catálogo, motor de rutas (A* = Dijkstra, expresa Roja/Verde, cambio en estación Común, extensión L2, cambio L5), horario de expresa, tarifas, feriados, avisos de cierre, estaciones cercanas, plan de alerta y paquete de datos (formato, validaciones, descarga, respaldo y ETag). GitHub Actions corre además `assembleDebug` y `assembleRelease` (R8) en cada push.
+`./gradlew :app:testDebugUnitTest` — 86 tests JVM: catálogo, motor de rutas (A* = Dijkstra, expresa Roja/Verde, cambio en estación Común, extensión L2, cambio L5), horario de expresa, tarifas, feriados, avisos de cierre, estaciones cercanas, plan de alerta, paquete de datos (formato, validaciones, descarga, respaldo y ETag), detección de paradas con señales sintéticas y avance del viaje (la detección nunca atrasa el aviso). GitHub Actions corre además `assembleDebug` y `assembleRelease` (R8) en cada push.

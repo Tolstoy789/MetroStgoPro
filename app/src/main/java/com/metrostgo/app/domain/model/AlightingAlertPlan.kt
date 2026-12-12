@@ -2,7 +2,8 @@ package com.metrostgo.app.domain.model
 
 /**
  * Plan de alerta de bajada. Bajo tierra no hay GPS, así que el avance se estima con los
- * tiempos del modelo de viaje.
+ * tiempos del modelo de viaje y, si [detectStops], se corrige con las paradas que detecta el
+ * acelerómetro.
  *
  * @property stops Paradas del tren en orden, con minutos estimados desde la salida.
  * @property alertStopsBefore Cuántas paradas antes del destino avisar (0 = al llegar).
@@ -13,6 +14,7 @@ data class AlightingAlertPlan(
     val stops: List<AlertStop>,
     val alertStopsBefore: Int,
     val vibrate: Boolean,
+    val detectStops: Boolean = false,
 ) {
     init {
         require(stops.size >= 2) { "La alerta necesita al menos origen y destino" }

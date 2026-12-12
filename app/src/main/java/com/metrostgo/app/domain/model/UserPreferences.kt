@@ -18,6 +18,8 @@ data class UserPreferences(
     val showFutureLines: Boolean = true,
     /** Buscar datos de la red nuevos al abrir la app (a lo más una vez al día). */
     val autoUpdateData: Boolean = true,
+    /** Corregir la alerta de bajada con las paradas que detecta el acelerómetro (beta). */
+    val detectStops: Boolean = false,
 ) {
     val routeOptions: RouteOptions
         get() = RouteOptions(expressMode = expressMode, transferPenaltyMinutes = transferPenaltyMinutes)

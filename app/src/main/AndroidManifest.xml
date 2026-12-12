@@ -42,6 +42,17 @@
                 android:value="Alerta de bajada: cuenta las paradas estimadas de un viaje en Metro y avisa antes de llegar al destino." />
         </service>
 
+        <!-- Compartir el registro de prueba de la detección de paradas (solo cuando el usuario lo pide) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
+
         <!-- Widget: última estación más cercana calculada; al tocarlo abre Cercanas -->
         <receiver
             android:name=".quickaccess.NearestStationWidget"
