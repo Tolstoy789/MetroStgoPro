@@ -9,7 +9,12 @@ plugins {
 
 android {
     namespace = "com.metrostgo.app"
-    compileSdk = 37
+    // Compose 1.13 exige compilar contra Android 37.1 o superior (AAR metadata).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.metrostgo.app"
