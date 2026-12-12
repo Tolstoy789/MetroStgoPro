@@ -8,6 +8,7 @@ import com.metrostgo.app.domain.model.MetroLine
 import com.metrostgo.app.domain.model.NearbyStation
 import com.metrostgo.app.domain.repository.LocationRepository
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
+import com.metrostgo.app.domain.repository.NearestStationPublisher
 import com.metrostgo.app.domain.usecase.FindNearestStationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -34,6 +35,7 @@ class NearbyViewModel @Inject constructor(
     private val locationRepository: LocationRepository,
     private val findNearest: FindNearestStationsUseCase,
     private val networkRepository: MetroNetworkRepository,
+    private val nearestPublisher: NearestStationPublisher,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NearbyUiState())
@@ -64,6 +66,10 @@ class NearbyViewModel @Inject constructor(
     private suspend fun onLocation(point: GeoPoint) {
         val nearby = findNearest(point, limit = 3)
         _uiState.update { it.copy(isLocating = false, location = point, nearby = nearby, error = null) }
+        nearby.firstOrNull()?.let { nearest ->
+            val line = nearest.station.lines.minByOrNull { it.ordinal }
+            nearestPublisher.publish(nearest, line?.let { _uiState.value.linesById[it]?.colorArgb })
+        }
     }
 
     override fun onCleared() {

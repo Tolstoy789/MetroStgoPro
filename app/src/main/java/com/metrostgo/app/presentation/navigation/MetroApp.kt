@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,9 +41,18 @@ private val tabs = listOf(
     TopLevelTab("Tarifas", Icons.Filled.Payments, FareDestination, FareDestination::class),
 )
 
-/** Raíz de la UI: barra de navegación inferior y grafo de pantallas. */
+/**
+ * Raíz de la UI: barra de navegación inferior y grafo de pantallas.
+ *
+ * @param launchRequest pantalla pedida por un atajo del ícono o el widget; se abre una vez y se
+ * avisa con [onLaunchRequestHandled].
+ */
 @Composable
-fun MetroApp(navController: NavHostController = rememberNavController()) {
+fun MetroApp(
+    navController: NavHostController = rememberNavController(),
+    launchRequest: LaunchRequest? = null,
+    onLaunchRequestHandled: () -> Unit = {},
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
@@ -96,6 +106,20 @@ fun MetroApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable<SettingsDestination> { SettingsScreen(onBack = { navController.popBackStack() }) }
+        }
+
+        // Va después del NavHost para que el grafo ya esté armado al navegar.
+        LaunchedEffect(launchRequest) {
+            val request = launchRequest ?: return@LaunchedEffect
+            val target: Any = when (request) {
+                is LaunchRequest.OpenRoute -> RouteDestination(request.originId, request.destinationId)
+                LaunchRequest.OpenNearby -> NearbyDestination
+            }
+            // Entrada nueva (sin singleTop): así la pantalla toma el origen y destino del atajo.
+            navController.navigate(target) {
+                popUpTo(navController.graph.findStartDestination().id)
+            }
+            onLaunchRequestHandled()
         }
     }
 }

@@ -39,5 +39,18 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Alerta de bajada: cuenta las paradas estimadas de un viaje en Metro y avisa antes de llegar al destino." />
         </service>
+
+        <!-- Widget: última estación más cercana calculada; al tocarlo abre Cercanas -->
+        <receiver
+            android:name=".quickaccess.NearestStationWidget"
+            android:exported="false"
+            android:label="@string/widget_nearest_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nearest_station_widget_info" />
+        </receiver>
     </application>
 </manifest>

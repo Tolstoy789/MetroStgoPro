@@ -1,6 +1,11 @@
 package com.metrostgo.app.presentation.map
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ZoomOutMap
 import androidx.compose.material3.FilledTonalIconButton
@@ -34,7 +40,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -67,11 +75,27 @@ private fun Station.worldPosition(): Offset =
 
 private val worldBounds = Rect(0f, 0f, WORLD_WIDTH + 2 * WORLD_PADDING, WORLD_HEIGHT + 2 * WORLD_PADDING)
 
+/** Cache de textos medidos: alcanza para todos los nombres de estación y la grilla (el valor por defecto es 8). */
+private const val LABEL_CACHE_SIZE = 256
+
+/** Cómo responde el mapa a los gestos. */
+enum class MapGestures {
+    /** Un dedo arrastra y dos hacen zoom: para el mapa a pantalla completa. */
+    FULL,
+
+    /**
+     * Solo dos dedos mueven o hacen zoom; con un dedo se desplaza la pantalla que contiene el mapa.
+     * Para mapas dentro de listas con scroll.
+     */
+    TWO_FINGERS,
+}
+
 /**
  * Mapa esquemático vectorial de la red dibujado 100 % con [Canvas]: no usa imágenes, así que
  * se ve nítido con cualquier zoom.
  *
- * - Pinch-to-zoom y arrastre (pan); doble toque acerca.
+ * - Pinch-to-zoom y arrastre (pan); doble toque acerca. Con [MapGestures.TWO_FINGERS] el arrastre
+ *   requiere dos dedos, para no secuestrar el scroll de la pantalla.
  * - Toque sobre una estación llama a [onStationClick].
  * - [highlight] resalta una ruta y atenúa el resto de la red.
  * - Las líneas futuras (L7, L8, L9) se dibujan punteadas.
@@ -87,11 +111,13 @@ fun MetroMap(
     showFutureLines: Boolean = true,
     showGrid: Boolean = true,
     showZoomControls: Boolean = true,
+    gestures: MapGestures = MapGestures.FULL,
+    onFullscreen: (() -> Unit)? = null,
     onStationClick: (Station) -> Unit = {},
 ) {
     val stationsById = remember(stations) { stations.associateBy { it.id } }
     val linesById = remember(lines) { lines.associateBy { it.id } }
-    val textMeasurer = rememberTextMeasurer()
+    val textMeasurer = rememberTextMeasurer(cacheSize = LABEL_CACHE_SIZE)
     val density = LocalDensity.current
     val colors = MaterialTheme.colorScheme
 
@@ -147,10 +173,14 @@ fun MetroMap(
                 .fillMaxSize()
                 .onSizeChanged { viewport = it }
                 .semantics { contentDescription = "Mapa esquemático del Metro de Santiago" }
-                .pointerInput(Unit) {
-                    detectTransformGestures { centroid, pan, zoom, _ ->
+                .pointerInput(gestures) {
+                    val onTransform: (Offset, Offset, Float) -> Unit = { centroid, pan, zoom ->
                         zoomAround(centroid, zoom)
                         offset += pan
+                    }
+                    when (gestures) {
+                        MapGestures.FULL -> detectTransformGestures { centroid, pan, zoom, _ -> onTransform(centroid, pan, zoom) }
+                        MapGestures.TWO_FINGERS -> detectTwoFingerTransformGestures(onTransform)
                     }
                 }
                 .pointerInput(stations, showFutureLines) {
@@ -272,23 +302,53 @@ fun MetroMap(
             }
         }
 
-        if (showZoomControls) {
+        if (showZoomControls || onFullscreen != null) {
             Column(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val center = Offset(viewport.width / 2f, viewport.height / 2f)
-                FilledTonalIconButton(onClick = { zoomAround(center, 1.6f) }) {
-                    Icon(Icons.Filled.Add, contentDescription = "Acercar")
+                if (showZoomControls) {
+                    val center = Offset(viewport.width / 2f, viewport.height / 2f)
+                    FilledTonalIconButton(onClick = { zoomAround(center, 1.6f) }) {
+                        Icon(Icons.Filled.Add, contentDescription = "Acercar")
+                    }
+                    FilledTonalIconButton(onClick = { zoomAround(center, 1 / 1.6f) }) {
+                        Icon(Icons.Filled.Remove, contentDescription = "Alejar")
+                    }
+                    FilledTonalIconButton(onClick = { fitTo(worldBounds) }) {
+                        Icon(Icons.Filled.ZoomOutMap, contentDescription = "Ver toda la red")
+                    }
                 }
-                FilledTonalIconButton(onClick = { zoomAround(center, 1 / 1.6f) }) {
-                    Icon(Icons.Filled.Remove, contentDescription = "Alejar")
-                }
-                FilledTonalIconButton(onClick = { fitTo(worldBounds) }) {
-                    Icon(Icons.Filled.ZoomOutMap, contentDescription = "Ver toda la red")
+                if (onFullscreen != null) {
+                    FilledTonalIconButton(onClick = onFullscreen) {
+                        Icon(Icons.Filled.Fullscreen, contentDescription = "Ver mapa en pantalla completa")
+                    }
                 }
             }
         }
+    }
+}
+
+/**
+ * Zoom y arrastre solo con dos o más dedos. Con un dedo no consume nada, así el scroll de la
+ * pantalla que contiene el mapa sigue funcionando (y los toques los maneja detectTapGestures).
+ */
+private suspend fun PointerInputScope.detectTwoFingerTransformGestures(
+    onGesture: (centroid: Offset, pan: Offset, zoom: Float) -> Unit,
+) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        do {
+            val event = awaitPointerEvent()
+            if (event.changes.count { it.pressed } >= 2) {
+                val zoom = event.calculateZoom()
+                val pan = event.calculatePan()
+                if (zoom != 1f || pan != Offset.Zero) {
+                    onGesture(event.calculateCentroid(useCurrent = true), pan, zoom)
+                }
+                event.changes.forEach { if (it.positionChanged()) it.consume() }
+            }
+        } while (event.changes.any { it.pressed })
     }
 }
 

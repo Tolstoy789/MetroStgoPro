@@ -20,6 +20,7 @@ import com.metrostgo.app.domain.repository.AlightingAlertScheduler
 import com.metrostgo.app.domain.repository.BestCarRepository
 import com.metrostgo.app.domain.repository.FavoritesRepository
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
+import com.metrostgo.app.domain.repository.RouteShortcuts
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import com.metrostgo.app.domain.usecase.BuildAlightingAlertPlanUseCase
 import com.metrostgo.app.domain.usecase.CalculateFareUseCase
@@ -51,6 +52,8 @@ data class RouteUiState(
     val alertActive: Boolean = false,
     /** Motivo por el que la alerta no puede sonar; la pantalla ofrece abrir los ajustes. */
     val alertBlocked: AlertReadiness? = null,
+    /** Hora de salida elegida; null significa "ahora". */
+    val departure: LocalDateTime? = null,
     val preferences: UserPreferences = UserPreferences(),
 ) {
     val linesById: Map<LineId, MetroLine> = lines.associateBy { it.id }
@@ -69,6 +72,7 @@ class RouteViewModel @Inject constructor(
     private val bestCarRepository: BestCarRepository,
     private val buildAlertPlan: BuildAlightingAlertPlanUseCase,
     private val alertScheduler: AlightingAlertScheduler,
+    private val routeShortcuts: RouteShortcuts,
 ) : ViewModel() {
 
     private val args = savedStateHandle.toRoute<RouteDestination>()
@@ -127,6 +131,12 @@ class RouteViewModel @Inject constructor(
         recalculate()
     }
 
+    /** Planifica para otra hora (null vuelve a "salir ahora"); cambia expresa, tarifa y avisos. */
+    fun setDeparture(departure: LocalDateTime?) {
+        _uiState.update { it.copy(departure = departure) }
+        recalculate()
+    }
+
     fun setExpressMode(mode: ExpressMode) {
         _uiState.update { it.copy(expressMode = mode) }
         recalculate()
@@ -172,10 +182,10 @@ class RouteViewModel @Inject constructor(
         val destination = state.destination ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(isCalculating = true, message = null) }
-            val now = LocalDateTime.now()
+            val at = state.departure ?: LocalDateTime.now()
             val options = state.preferences.routeOptions.copy(expressMode = state.expressMode)
-            val result = findRoute(origin.id, destination.id, options, now)
-            val fare = calculateFare(state.preferences.fareProfile, now)
+            val result = findRoute(origin.id, destination.id, options, at)
+            val fare = calculateFare(state.preferences.fareProfile, at)
             _uiState.update {
                 when (result) {
                     is RouteSearchResult.Found -> it.copy(isCalculating = false, route = result.route, fare = fare)
@@ -185,7 +195,10 @@ class RouteViewModel @Inject constructor(
                         it.copy(isCalculating = false, route = null, message = "${it.name(result.stationId)} aún no está en servicio.")
                 }
             }
-            if (result is RouteSearchResult.Found) favoritesRepository.addRecentRoute(origin.id, destination.id)
+            if (result is RouteSearchResult.Found) {
+                favoritesRepository.addRecentRoute(origin.id, destination.id)
+                routeShortcuts.publish(origin, destination)
+            }
         }
     }
 }

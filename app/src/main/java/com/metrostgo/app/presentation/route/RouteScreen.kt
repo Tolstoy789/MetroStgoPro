@@ -5,7 +5,9 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,14 +19,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.SyncAlt
 import androidx.compose.material.icons.filled.Train
@@ -35,6 +40,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -47,6 +54,8 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +67,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -82,14 +93,28 @@ import com.metrostgo.app.presentation.components.ProvisionalNotice
 import com.metrostgo.app.presentation.components.StationPickerDialog
 import com.metrostgo.app.presentation.components.formatClp
 import com.metrostgo.app.presentation.components.formatMinutes
+import com.metrostgo.app.presentation.map.MapGestures
 import com.metrostgo.app.presentation.map.MapRouteHighlight
 import com.metrostgo.app.presentation.map.MetroMap
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private enum class PickerTarget { ORIGIN, DESTINATION }
 
 private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
+private val dayFormat = DateTimeFormatter.ofPattern("EEE d", Locale.forLanguageTag("es-CL"))
+
+/** "hoy", "mañana" o "el sáb 19", relativo a hoy. */
+private fun dayLabel(date: LocalDate, today: LocalDate = LocalDate.now()): String = when (date) {
+    today -> "hoy"
+    today.plusDays(1) -> "mañana"
+    else -> "el ${date.format(dayFormat)}"
+}
+
+private fun String.capitalized(): String = replaceFirstChar { it.uppercase() }
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -99,6 +124,8 @@ fun RouteScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var picker by remember { mutableStateOf<PickerTarget?>(null) }
+    var departurePicker by remember { mutableStateOf(false) }
+    var fullMap by remember { mutableStateOf(false) }
 
     // POST_NOTIFICATIONS solo existe desde Android 13.
     val notificationPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -125,24 +152,41 @@ fun RouteScreen(
                 )
             }
             item { ExpressModeSelector(state.expressMode, viewModel::setExpressMode) }
+            item {
+                DepartureSelector(
+                    departure = state.departure,
+                    onNow = { viewModel.setDeparture(null) },
+                    onPick = { departurePicker = true },
+                )
+            }
             if (state.isCalculating) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             state.message?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
 
             val route = state.route
             if (route != null) {
                 item { RouteSummary(route, state) }
-                items(route.notices) { notice -> RouteNoticeCard(notice) }
+                items(route.notices) { notice -> RouteNoticeCard(notice, isNow = state.departure == null) }
                 item {
-                    MetroMap(
-                        lines = state.lines,
-                        stations = state.stations,
-                        highlight = MapRouteHighlight.from(route),
-                        showFutureLines = false,
-                        showGrid = false,
-                        showZoomControls = false,
-                        onStationClick = { onOpenStation(it.id) },
-                        modifier = Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(16.dp)),
-                    )
+                    Column {
+                        MetroMap(
+                            lines = state.lines,
+                            stations = state.stations,
+                            highlight = MapRouteHighlight.from(route),
+                            showFutureLines = false,
+                            showGrid = false,
+                            showZoomControls = false,
+                            gestures = MapGestures.TWO_FINGERS,
+                            onFullscreen = { fullMap = true },
+                            onStationClick = { onOpenStation(it.id) },
+                            modifier = Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(16.dp)),
+                        )
+                        Text(
+                            "Usa dos dedos para mover el mapa, o ábrelo en pantalla completa.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                        )
+                    }
                 }
                 items(route.segments) { segment ->
                     when (segment) {
@@ -151,18 +195,26 @@ fun RouteScreen(
                     }
                 }
                 item {
-                    AlertButton(
-                        active = state.alertActive,
-                        stopsBefore = state.preferences.alertStopsBefore,
-                        onStart = {
-                            if (notificationPermission == null || notificationPermission.status.isGranted) {
-                                viewModel.startAlert()
-                            } else {
-                                notificationPermission.launchPermissionRequest()
-                            }
-                        },
-                        onStop = viewModel::stopAlert,
-                    )
+                    if (state.departure == null || state.alertActive) {
+                        AlertButton(
+                            active = state.alertActive,
+                            stopsBefore = state.preferences.alertStopsBefore,
+                            onStart = {
+                                if (notificationPermission == null || notificationPermission.status.isGranted) {
+                                    viewModel.startAlert()
+                                } else {
+                                    notificationPermission.launchPermissionRequest()
+                                }
+                            },
+                            onStop = viewModel::stopAlert,
+                        )
+                    } else {
+                        Text(
+                            "La alerta de bajada se activa al salir: elige \"Salir ahora\" cuando vayas a subir al tren.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 item {
                     ProvisionalNotice(
@@ -186,6 +238,30 @@ fun RouteScreen(
 
     state.alertBlocked?.let { reason ->
         AlertBlockedDialog(reason, onDismiss = viewModel::dismissAlertBlocked)
+    }
+
+    if (departurePicker) {
+        DepartureDialog(
+            initial = state.departure ?: LocalDateTime.now(),
+            onDismiss = { departurePicker = false },
+            onConfirm = {
+                departurePicker = false
+                viewModel.setDeparture(it)
+            },
+        )
+    }
+
+    val route = state.route
+    if (fullMap && route != null) {
+        FullscreenRouteMap(
+            state = state,
+            highlight = MapRouteHighlight.from(route),
+            onStationClick = {
+                fullMap = false
+                onOpenStation(it)
+            },
+            onDismiss = { fullMap = false },
+        )
     }
 
     picker?.let { target ->
@@ -411,18 +487,20 @@ private fun AlertButton(active: Boolean, stopsBefore: Int, onStart: () -> Unit, 
 }
 
 @Composable
-private fun RouteNoticeCard(notice: RouteNotice) {
+private fun RouteNoticeCard(notice: RouteNotice, isNow: Boolean) {
     val closingStyle = notice !is RouteNotice.HolidayNoExpress
     val text = when (notice) {
         is RouteNotice.MetroClosed -> {
-            val day = if (notice.opensAt.toLocalDate() == LocalDate.now()) "hoy" else "mañana"
-            "El Metro está cerrado ahora. Abre $day a las ${notice.opensAt.toLocalTime().format(hourFormat)}."
+            val day = dayLabel(notice.opensAt.toLocalDate())
+            val whenText = if (isNow) "ahora" else "a esa hora"
+            "El Metro está cerrado $whenText. Abre $day a las ${notice.opensAt.toLocalTime().format(hourFormat)}."
         }
         is RouteNotice.ArrivesAfterClosing ->
             "Llegarías después del cierre (${notice.closingTime.format(hourFormat)}). Es probable que no alcances el último tren."
         is RouteNotice.ClosingSoon ->
             "Viajas cerca del cierre (${notice.closingTime.format(hourFormat)}): puede que no alcances todas las combinaciones."
-        is RouteNotice.HolidayNoExpress -> "Hoy es feriado (${notice.holidayName}): no hay Ruta Expresa."
+        is RouteNotice.HolidayNoExpress ->
+            "${if (isNow) "Hoy es" else "Ese día es"} feriado (${notice.holidayName}): no hay Ruta Expresa."
     }
     Card(
         colors = CardDefaults.cardColors(
@@ -465,4 +543,90 @@ private fun AlertBlockedDialog(reason: AlertReadiness, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
     )
+}
+
+@Composable
+private fun DepartureSelector(departure: LocalDateTime?, onNow: () -> Unit, onPick: () -> Unit) {
+    Column {
+        Text("Salida", style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = departure == null, onClick = onNow, label = { Text("Salir ahora") })
+            FilterChip(
+                selected = departure != null,
+                onClick = onPick,
+                leadingIcon = { Icon(Icons.Filled.Schedule, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                label = {
+                    Text(
+                        departure?.let { "${dayLabel(it.toLocalDate()).capitalized()} a las ${it.format(hourFormat)}" }
+                            ?: "Elegir hora",
+                    )
+                },
+            )
+        }
+    }
+}
+
+/** Elige día (hoy y los 6 siguientes) y hora de salida. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DepartureDialog(initial: LocalDateTime, onDismiss: () -> Unit, onConfirm: (LocalDateTime) -> Unit) {
+    val today = LocalDate.now()
+    val initialDate = initial.toLocalDate().takeIf { !it.isBefore(today) && !it.isAfter(today.plusDays(6)) } ?: today
+    var date by remember { mutableStateOf(initialDate) }
+    val timeState = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Hora de salida") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    (0L..6L).map { today.plusDays(it) }.forEach { day ->
+                        FilterChip(
+                            selected = day == date,
+                            onClick = { date = day },
+                            label = { Text(dayLabel(day, today).removePrefix("el ").capitalized()) },
+                        )
+                    }
+                }
+                TimePicker(state = timeState)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(date.atTime(LocalTime.of(timeState.hour, timeState.minute))) }) { Text("Listo") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+    )
+}
+
+/** Mapa de la ruta a pantalla completa, con arrastre de un dedo y controles de zoom. */
+@Composable
+private fun FullscreenRouteMap(
+    state: RouteUiState,
+    highlight: MapRouteHighlight,
+    onStationClick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Card(Modifier.fillMaxSize(), shape = RoundedCornerShape(0.dp)) {
+            Box(Modifier.fillMaxSize()) {
+                MetroMap(
+                    lines = state.lines,
+                    stations = state.stations,
+                    highlight = highlight,
+                    showFutureLines = false,
+                    showGrid = true,
+                    showZoomControls = true,
+                    gestures = MapGestures.FULL,
+                    onStationClick = { onStationClick(it.id) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                FilledTonalIconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)) {
+                    Icon(Icons.Filled.Close, contentDescription = "Cerrar mapa")
+                }
+            }
+        }
+    }
 }

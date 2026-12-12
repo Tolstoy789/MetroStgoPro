@@ -6,6 +6,7 @@ import com.metrostgo.app.domain.model.ExpressMode
 import com.metrostgo.app.domain.model.ThemeMode
 import com.metrostgo.app.domain.model.UserPreferences
 import com.metrostgo.app.domain.repository.FavoritesRepository
+import com.metrostgo.app.domain.repository.RouteShortcuts
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel @Inject constructor(
     private val repository: UserPreferencesRepository,
     private val favoritesRepository: FavoritesRepository,
+    private val routeShortcuts: RouteShortcuts,
 ) : ViewModel() {
 
     val preferences: StateFlow<UserPreferences> =
@@ -29,7 +31,10 @@ class SettingsViewModel @Inject constructor(
     fun setAlertStopsBefore(stops: Int) = launch { repository.setAlertStopsBefore(stops) }
     fun setAlertVibrate(enabled: Boolean) = launch { repository.setAlertVibrate(enabled) }
     fun setShowFutureLines(show: Boolean) = launch { repository.setShowFutureLines(show) }
-    fun clearRecent() = launch { favoritesRepository.clearRecentRoutes() }
+    fun clearRecent() = launch {
+        favoritesRepository.clearRecentRoutes()
+        routeShortcuts.clear()
+    }
 
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }

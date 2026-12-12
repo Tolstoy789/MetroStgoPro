@@ -14,8 +14,12 @@ import com.metrostgo.app.domain.repository.FavoritesRepository
 import com.metrostgo.app.domain.repository.HolidayCalendar
 import com.metrostgo.app.domain.repository.LocationRepository
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
+import com.metrostgo.app.domain.repository.NearestStationPublisher
+import com.metrostgo.app.domain.repository.RouteShortcuts
 import com.metrostgo.app.domain.repository.StationInfoRepository
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
+import com.metrostgo.app.quickaccess.AndroidRouteShortcuts
+import com.metrostgo.app.quickaccess.WidgetNearestStationPublisher
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -53,6 +57,14 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindHolidayCalendar(impl: StaticHolidayCalendar): HolidayCalendar
+
+    @Binds
+    @Singleton
+    abstract fun bindRouteShortcuts(impl: AndroidRouteShortcuts): RouteShortcuts
+
+    @Binds
+    @Singleton
+    abstract fun bindNearestStationPublisher(impl: WidgetNearestStationPublisher): NearestStationPublisher
 
     @Binds
     @Singleton

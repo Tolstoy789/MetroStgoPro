@@ -10,6 +10,7 @@ Kotlin 2.5 · Jetpack Compose (Material 3, BOM 2026.12.00) · MVVM + Clean Archi
 MetroStgoApp.kt / MainActivity.kt   Hilt, splash (ícono Túnel) y tema claro/oscuro
 di/                                 RepositoryModule (binds), StorageModule (Room, DataStore, Fused)
 alert/                              AlightingAlertService (servicio en primer plano) + controlador
+quickaccess/                        Atajos de ruta del ícono y widget "Estación más cercana"
 domain/
   model/                            Station, MetroLine, ExpressType, RouteResult, RouteSegment, Fare…, StationInfo…
   routing/                          MetroGraph, RouteEngine (A*/Dijkstra), TravelTimeModel, ExpressSchedule
@@ -23,7 +24,7 @@ data/
   local/                            Room (favoritas, recientes, mejor vagón) + DataStore (preferencias)
   location/                         FusedLocationRepository
 presentation/
-  navigation/                       MetroApp (barra inferior) y destinos tipados
+  navigation/                       MetroApp (barra inferior), destinos tipados y LaunchRequest (atajos/widget)
   map/                              MetroMap (Canvas: zoom, pan, toque, ruta resaltada, futuras punteadas)
   route/ nearby/ station/ fare/ settings/ components/ theme/
 ```
@@ -44,6 +45,9 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 ## Operación
 - **Avisos de ruta:** Metro cerrado (con la próxima apertura), llegada después del cierre (23:00), combinaciones en la última media hora y feriado sin Ruta Expresa.
 - **Alerta de bajada:** wake lock parcial solo durante el viaje (sin él el temporizador se atrasa con la pantalla apagada), viaje guardado para retomarse si Android mata el proceso, y aviso antes de partir si las notificaciones o el canal "Alerta de bajada" están desactivados.
+- **Hora de salida:** "Salir ahora" o elegir día (hasta 6 días adelante) y hora; recalcula expresa, tarifa y avisos para ese momento. La alerta de bajada solo se activa con "Salir ahora".
+- **Mapa en la ruta:** dentro de la lista se mueve con dos dedos (un dedo desplaza la pantalla) y tiene botón de pantalla completa con zoom y grilla.
+- **Atajos y widget:** al mantener presionado el ícono aparecen las últimas rutas (abren la app con origen y destino listos). El widget muestra la última estación más cercana calculada y al tocarlo abre Cercanas, que la actualiza; no usa ubicación en segundo plano.
 - **Firma fija (opcional):** con los secrets `METRO_KEYSTORE_BASE64` y `METRO_KEYSTORE_PASSWORD` en GitHub, el CI firma debug y release con la misma llave, así cada APK se instala encima del anterior. El `versionCode` es el número de ejecución del CI.
 
 ### Datos provisorios (marcados en la app)

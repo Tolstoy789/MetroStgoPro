@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">MetroStgo Pro</string>
+
+    <!-- Widget de estación más cercana -->
+    <string name="widget_nearest_label">Estación más cercana</string>
+    <string name="widget_nearest_description">Muestra tu estación de Metro más cercana. Tócalo para actualizarla.</string>
+    <string name="widget_nearest_title">Estación más cercana</string>
+    <string name="widget_nearest_empty">Toca para buscarla</string>
+    <string name="widget_nearest_hint">Se actualiza al abrir Cercanas</string>
 </resources>
