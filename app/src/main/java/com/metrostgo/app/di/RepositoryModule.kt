@@ -5,8 +5,8 @@ import com.metrostgo.app.data.local.DataStoreUserPreferencesRepository
 import com.metrostgo.app.data.local.RoomBestCarRepository
 import com.metrostgo.app.data.local.RoomFavoritesRepository
 import com.metrostgo.app.data.location.FusedLocationRepository
-import com.metrostgo.app.data.repository.StaticHolidayCalendar
-import com.metrostgo.app.data.repository.StaticMetroNetworkRepository
+import com.metrostgo.app.data.repository.PackHolidayCalendar
+import com.metrostgo.app.data.repository.PackMetroNetworkRepository
 import com.metrostgo.app.data.repository.StaticStationInfoRepository
 import com.metrostgo.app.domain.repository.AlightingAlertScheduler
 import com.metrostgo.app.domain.repository.BestCarRepository
@@ -32,7 +32,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindMetroNetworkRepository(impl: StaticMetroNetworkRepository): MetroNetworkRepository
+    abstract fun bindMetroNetworkRepository(impl: PackMetroNetworkRepository): MetroNetworkRepository
 
     @Binds
     @Singleton
@@ -56,7 +56,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindHolidayCalendar(impl: StaticHolidayCalendar): HolidayCalendar
+    abstract fun bindHolidayCalendar(impl: PackHolidayCalendar): HolidayCalendar
 
     @Binds
     @Singleton

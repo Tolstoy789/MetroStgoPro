@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrostgo.app.domain.model.DayType
+import com.metrostgo.app.domain.model.FareBlock
 import com.metrostgo.app.domain.model.FareProfile
 import com.metrostgo.app.presentation.components.MetroScaffold
 import com.metrostgo.app.presentation.components.SectionCard
@@ -100,11 +101,12 @@ fun FareScreen(viewModel: FareViewModel = hiltViewModel()) {
             }
 
             SectionCard("Tramos de lunes a viernes") {
-                FareRow("Punta", "07:00–08:59 y 18:00–19:59", "$895")
-                FareRow("Valle", "09:00–17:59 y 20:00–20:44", "$815")
-                FareRow("Bajo", "06:00–06:59 y 20:45–23:00", "$735")
+                fun amount(block: FareBlock) = state.adultFares[block]?.let(::formatClp) ?: "—"
+                FareRow("Punta", "07:00–08:59 y 18:00–19:59", amount(FareBlock.PUNTA))
+                FareRow("Valle", "09:00–17:59 y 20:00–20:44", amount(FareBlock.VALLE))
+                FareRow("Bajo", "06:00–06:59 y 20:45–23:00", amount(FareBlock.BAJO))
                 Text(
-                    "Sábado (06:30–23:00), domingo y festivos (07:30–23:00): tarifa valle.",
+                    "Sábado (06:30–23:00), domingo y feriados (07:30–23:00): tarifa valle.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -117,7 +119,8 @@ fun FareScreen(viewModel: FareViewModel = hiltViewModel()) {
                 }
             }
             Text(
-                "Fuente: metro.cl, tarifas vigentes desde febrero de 2026 (consultado el 12-dic-2026).",
+                "Fuente: metro.cl, tarifas vigentes desde febrero de 2026 (consultado el 12-dic-2026). " +
+                    "Si Metro cambia los montos, llegan con los datos de la red (Ajustes).",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

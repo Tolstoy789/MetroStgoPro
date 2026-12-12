@@ -29,8 +29,6 @@ class FindRouteUseCase @Inject constructor(
     private val holidayCalendar: HolidayCalendar,
 ) {
     private val engine = RouteEngine()
-    private val expressSchedule = ExpressSchedule(holidayCalendar.holidays)
-    private val operatingHours = OperatingHours(holidayCalendar.holidays)
 
     suspend operator fun invoke(
         originId: String,
@@ -38,7 +36,9 @@ class FindRouteUseCase @Inject constructor(
         options: RouteOptions = RouteOptions(),
         at: LocalDateTime = LocalDateTime.now(),
     ): RouteSearchResult {
-        val expressActive = expressSchedule.isExpressActive(options.expressMode, at)
+        // Los feriados se leen en cada búsqueda: pueden llegar con un paquete de datos nuevo.
+        val holidays = holidayCalendar.holidays
+        val expressActive = ExpressSchedule(holidays).isExpressActive(options.expressMode, at)
         val graph = MetroGraph.build(
             lines = networkRepository.getLines(),
             stations = networkRepository.getStations(),
@@ -57,10 +57,15 @@ class FindRouteUseCase @Inject constructor(
             }
         }
         val route = result.route.copy(segments = withCars)
-        return RouteSearchResult.Found(route.copy(notices = noticesFor(route, options, at)))
+        return RouteSearchResult.Found(route.copy(notices = noticesFor(route, options, at, OperatingHours(holidays))))
     }
 
-    private fun noticesFor(route: RouteResult, options: RouteOptions, at: LocalDateTime): List<RouteNotice> = buildList {
+    private fun noticesFor(
+        route: RouteResult,
+        options: RouteOptions,
+        at: LocalDateTime,
+        operatingHours: OperatingHours,
+    ): List<RouteNotice> = buildList {
         val date = at.toLocalDate()
         if (!operatingHours.isOpen(at)) {
             add(RouteNotice.MetroClosed(operatingHours.nextOpening(at)))

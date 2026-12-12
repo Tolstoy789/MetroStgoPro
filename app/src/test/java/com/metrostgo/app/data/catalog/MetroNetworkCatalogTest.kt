@@ -1,6 +1,7 @@
 package com.metrostgo.app.data.catalog
 
-import com.metrostgo.app.data.repository.StaticMetroNetworkRepository
+import com.metrostgo.app.data.pack.BundledDataProvider
+import com.metrostgo.app.data.repository.PackMetroNetworkRepository
 import com.metrostgo.app.domain.model.ExpressType
 import com.metrostgo.app.domain.model.LineId
 import com.metrostgo.app.domain.model.LineStatus
@@ -107,7 +108,7 @@ class MetroNetworkCatalogTest {
 
     @Test
     fun `busqueda ignora tildes`() = runTest {
-        val repo = StaticMetroNetworkRepository()
+        val repo = PackMetroNetworkRepository(BundledDataProvider)
         assertEquals("nuble", repo.searchStations("ÑUBLE").first().id)
         assertTrue(repo.searchStations("heroes").any { it.id == "los-heroes" })
     }

@@ -6,6 +6,7 @@ import com.metrostgo.app.domain.model.LineId
 import com.metrostgo.app.domain.model.MetroLine
 import com.metrostgo.app.domain.model.Station
 import com.metrostgo.app.domain.repository.FavoritesRepository
+import com.metrostgo.app.domain.repository.MetroDataProvider
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -32,11 +33,13 @@ data class MapUiState(
 @HiltViewModel
 class MapViewModel @Inject constructor(
     networkRepository: MetroNetworkRepository,
+    dataProvider: MetroDataProvider,
     favoritesRepository: FavoritesRepository,
     private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
-    private val network = flow { emit(networkRepository.getLines() to networkRepository.getStations()) }
+    // Se recarga si llega un paquete de datos nuevo mientras el mapa está abierto.
+    private val network = dataProvider.dataSet.map { networkRepository.getLines() to networkRepository.getStations() }
     private val selectedId = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<MapUiState> = combine(

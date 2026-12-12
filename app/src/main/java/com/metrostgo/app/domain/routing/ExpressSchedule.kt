@@ -10,8 +10,8 @@ import java.time.LocalTime
  * Horario de la Ruta Expresa (Líneas 2, 4 y 5): lunes a viernes de 06:00 a 09:00 y de
  * 18:00 a 21:00. No opera fines de semana ni festivos.
  *
- * @property holidays Festivos en que no opera aunque caigan en día hábil. La app no trae un
- * calendario de festivos: en esos días se puede desactivar la expresa a mano.
+ * @property holidays Feriados en que no opera aunque caigan en día hábil (del paquete de datos
+ * vigente, ver [com.metrostgo.app.domain.repository.HolidayCalendar]).
  */
 class ExpressSchedule(private val holidays: Set<LocalDate> = emptySet()) {
 

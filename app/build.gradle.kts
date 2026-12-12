@@ -72,6 +72,13 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Los tests validan data/metro-pack.json (el paquete que descarga la app).
+// Para regenerarlo desde los catálogos: ./gradlew :app:testDebugUnitTest -PwritePack
+tasks.withType<Test>().configureEach {
+    systemProperty("metro.pack.path", rootProject.file("data/metro-pack.json").absolutePath)
+    if (project.hasProperty("writePack")) systemProperty("metro.pack.write", "true")
+}
+
 dependencies {
     // AndroidX base
     implementation(libs.androidx.core.ktx)

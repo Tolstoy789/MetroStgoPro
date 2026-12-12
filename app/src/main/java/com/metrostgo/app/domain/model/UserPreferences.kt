@@ -16,6 +16,8 @@ data class UserPreferences(
     val alertStopsBefore: Int = 1,
     val alertVibrate: Boolean = true,
     val showFutureLines: Boolean = true,
+    /** Buscar datos de la red nuevos al abrir la app (a lo más una vez al día). */
+    val autoUpdateData: Boolean = true,
 ) {
     val routeOptions: RouteOptions
         get() = RouteOptions(expressMode = expressMode, transferPenaltyMinutes = transferPenaltyMinutes)

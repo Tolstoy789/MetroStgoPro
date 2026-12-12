@@ -37,6 +37,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 alertStopsBefore = prefs[Keys.ALERT_STOPS] ?: defaults.alertStopsBefore,
                 alertVibrate = prefs[Keys.ALERT_VIBRATE] ?: defaults.alertVibrate,
                 showFutureLines = prefs[Keys.SHOW_FUTURE] ?: defaults.showFutureLines,
+                autoUpdateData = prefs[Keys.AUTO_UPDATE_DATA] ?: defaults.autoUpdateData,
             )
         }
 
@@ -47,6 +48,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setAlertStopsBefore(stops: Int) = set(Keys.ALERT_STOPS, stops.coerceIn(0, 5))
     override suspend fun setAlertVibrate(enabled: Boolean) = set(Keys.ALERT_VIBRATE, enabled)
     override suspend fun setShowFutureLines(show: Boolean) = set(Keys.SHOW_FUTURE, show)
+    override suspend fun setAutoUpdateData(enabled: Boolean) = set(Keys.AUTO_UPDATE_DATA, enabled)
 
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         dataStore.edit { it[key] = value }
@@ -63,5 +65,6 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         val ALERT_STOPS = intPreferencesKey("alert_stops_before")
         val ALERT_VIBRATE = booleanPreferencesKey("alert_vibrate")
         val SHOW_FUTURE = booleanPreferencesKey("show_future_lines")
+        val AUTO_UPDATE_DATA = booleanPreferencesKey("auto_update_data")
     }
 }

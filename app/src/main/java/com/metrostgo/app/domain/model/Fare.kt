@@ -24,6 +24,31 @@ enum class FareProfile(val label: String, val detail: String, val flatFareClp: I
 }
 
 /**
+ * Montos vigentes. [adult] depende del tramo horario; [flat] es la tarifa única de los perfiles
+ * con rebaja. Si a [flat] le falta un perfil se usa [FareProfile.flatFareClp].
+ */
+data class FareTable(
+    val adult: Map<FareBlock, Int>,
+    val flat: Map<FareProfile, Int> = emptyMap(),
+) {
+    init {
+        require(FareBlock.entries.all { it in adult }) { "Falta la tarifa adulto de algún tramo horario" }
+        require((adult.values + flat.values).all { it >= 0 }) { "Las tarifas no pueden ser negativas" }
+    }
+
+    fun amount(profile: FareProfile, block: FareBlock): Int =
+        flat[profile] ?: profile.flatFareClp ?: adult.getValue(block)
+
+    companion object {
+        /** Tarifas desde el 22-feb-2026 (metro.cl). */
+        val DEFAULT = FareTable(
+            adult = mapOf(FareBlock.PUNTA to 895, FareBlock.VALLE to 815, FareBlock.BAJO to 735),
+            flat = FareProfile.entries.mapNotNull { profile -> profile.flatFareClp?.let { profile to it } }.toMap(),
+        )
+    }
+}
+
+/**
  * Tarifa calculada para un viaje.
  *
  * @property block Tramo horario aplicado; null si el Metro está cerrado a esa hora.

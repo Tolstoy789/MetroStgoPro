@@ -3,6 +3,7 @@ package com.metrostgo.app.domain.fare
 import com.metrostgo.app.domain.model.FareBlock
 import com.metrostgo.app.domain.model.FareProfile
 import com.metrostgo.app.domain.model.FareQuote
+import com.metrostgo.app.domain.model.FareTable
 import com.metrostgo.app.domain.routing.OperatingHours
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -20,9 +21,13 @@ import java.time.LocalTime
  *
  * Sábado (06:30–23:00) y domingo/festivo (07:30–23:00): tarifa valle todo el día.
  * Estudiante TNE $260, escolar básica $0, Adulto Mayor TAM $260 y bip! Adulto Mayor $390 en
- * todos los horarios.
+ * todos los horarios. Los montos vienen de [fares] (del paquete de datos vigente); los tramos
+ * horarios están en el código.
  */
-class FareCalculator(private val holidays: Set<LocalDate> = emptySet()) {
+class FareCalculator(
+    private val holidays: Set<LocalDate> = emptySet(),
+    private val fares: FareTable = FareTable.DEFAULT,
+) {
 
     private val operatingHours = OperatingHours(holidays)
 
@@ -41,11 +46,7 @@ class FareCalculator(private val holidays: Set<LocalDate> = emptySet()) {
 
     fun quote(profile: FareProfile, at: LocalDateTime): FareQuote {
         val block = blockAt(at)
-        val amount = when {
-            block == null -> null
-            profile.flatFareClp != null -> profile.flatFareClp
-            else -> ADULT_FARES.getValue(block)
-        }
+        val amount = block?.let { fares.amount(profile, it) }
         val notes = buildList {
             if (block == null) add("El Metro está cerrado a esta hora.")
             if (at.toLocalDate() in holidays && block != null) add("Hoy es feriado: rige tarifa valle todo el día.")
@@ -62,12 +63,4 @@ class FareCalculator(private val holidays: Set<LocalDate> = emptySet()) {
 
     private fun LocalTime.inRange(h1: Int, m1: Int, h2: Int, m2: Int): Boolean =
         !isBefore(LocalTime.of(h1, m1)) && isBefore(LocalTime.of(h2, m2))
-
-    companion object {
-        val ADULT_FARES: Map<FareBlock, Int> = mapOf(
-            FareBlock.PUNTA to 895,
-            FareBlock.VALLE to 815,
-            FareBlock.BAJO to 735,
-        )
-    }
 }

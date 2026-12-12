@@ -3,6 +3,7 @@ package com.metrostgo.app.presentation.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,13 +31,19 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrostgo.app.domain.model.ExpressMode
 import com.metrostgo.app.domain.model.ThemeMode
+import com.metrostgo.app.domain.repository.DataUpdateResult
 import com.metrostgo.app.presentation.components.MetroScaffold
 import com.metrostgo.app.presentation.components.SectionCard
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val dataInfo by viewModel.dataInfo.collectAsStateWithLifecycle()
 
     MetroScaffold(
         title = "Ajustes",
@@ -58,7 +66,8 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                     RadioRow(mode.label, prefs.expressMode == mode) { viewModel.setExpressMode(mode) }
                 }
                 Text(
-                    "La app no conoce los festivos: en un festivo hábil, usa \"Desactivada\" o cambia el modo en la pantalla de ruta.",
+                    "En feriados no hay Ruta Expresa: la app conoce los feriados nacionales hasta el " +
+                        "${dataInfo.holidaysCoveredUntil.format(DATE_FORMAT)}.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -94,6 +103,26 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 SwitchRow("Mostrar líneas futuras (L7, L8, L9)", prefs.showFutureLines, viewModel::setShowFutureLines)
             }
 
+            SectionCard("Datos de la red") {
+                val status = dataInfo.status
+                Text("Versión ${dataInfo.version} (${dataInfo.source.label})")
+                Text(
+                    status.lastCheckedAtMillis?.let { "Última revisión: ${formatInstant(it)}" } ?: "Aún no se ha revisado si hay datos nuevos",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                status.lastResult?.let { Text(it.label(), style = MaterialTheme.typography.bodySmall) }
+                SwitchRow("Buscar datos nuevos al abrir la app", prefs.autoUpdateData, viewModel::setAutoUpdateData)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = viewModel::checkDataNow, enabled = !status.isChecking) { Text("Buscar ahora") }
+                    if (status.isChecking) CircularProgressIndicator(Modifier.padding(start = 12.dp).size(20.dp), strokeWidth = 2.dp)
+                }
+                Text(
+                    "Estaciones, Ruta Expresa, feriados y tarifas se actualizan sin instalar otra versión. " +
+                        "Si no hay conexión o los datos publicados vienen con errores, se siguen usando los actuales.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+
             SectionCard("Datos") {
                 OutlinedButton(onClick = viewModel::clearRecent) { Text("Borrar búsquedas recientes") }
                 Text(
@@ -104,6 +133,19 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             }
         }
     }
+}
+
+private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-CL"))
+private val DATE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d 'de' MMMM, HH:mm", Locale.forLanguageTag("es-CL"))
+
+private fun formatInstant(millis: Long): String =
+    Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).format(DATE_TIME_FORMAT)
+
+private fun DataUpdateResult.label(): String = when (this) {
+    is DataUpdateResult.Updated -> "Datos actualizados a la versión $version."
+    DataUpdateResult.UpToDate -> "Ya tienes los datos más recientes."
+    DataUpdateResult.NotDue -> "Se revisó hace poco."
+    is DataUpdateResult.Failed -> "No se pudo actualizar. ${reason.take(200).trimEnd('.')}."
 }
 
 @Composable

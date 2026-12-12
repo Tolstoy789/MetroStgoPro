@@ -8,7 +8,7 @@ Kotlin 2.5 · Jetpack Compose (Material 3, BOM 2026.12.00) · MVVM + Clean Archi
 ## Estructura (`com.metrostgo.app`)
 ```
 MetroStgoApp.kt / MainActivity.kt   Hilt, splash (ícono Túnel) y tema claro/oscuro
-di/                                 RepositoryModule (binds), StorageModule (Room, DataStore, Fused)
+di/                                 RepositoryModule (binds), StorageModule (Room, DataStore, Fused), DataPackModule
 alert/                              AlightingAlertService (servicio en primer plano) + controlador
 quickaccess/                        Atajos de ruta del ícono y widget "Estación más cercana"
 domain/
@@ -19,8 +19,9 @@ domain/
                                     GetStationDetail, BuildAlightingAlertPlan
   repository/                       Interfaces (red, preferencias, favoritos, mejor vagón, ubicación, alerta)
 data/
-  catalog/                          Catálogo offline de líneas, estaciones y servicios
-  repository/                       Repositorios estáticos (red y servicios)
+  catalog/                          Catálogo offline de líneas, estaciones, feriados y servicios
+  pack/                             Paquete de datos: formato JSON validado, descarga y respaldo local
+  repository/                       Repositorios sobre los datos vigentes (red, feriados, servicios)
   local/                            Room (favoritas, recientes, mejor vagón) + DataStore (preferencias)
   location/                         FusedLocationRepository
 presentation/
@@ -40,7 +41,7 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 - Tarifas (metro.cl, desde feb-2026): Adulto punta $895 / valle $815 / bajo $735; TNE $260; escolar básica $0; Adulto Mayor TAM $260, bip! Adulto Mayor $390. Sábado, domingo y festivos: valle.
 - Horario de la red: L-V 06:00–23:00, sábado 06:30–23:00, domingo y festivos 07:30–23:00.
 - L7, L8 y L9 como líneas futuras punteadas, con ubicaciones aproximadas.
-- Feriados nacionales dic-2026 a dic-2027 (`ChileanHolidaysCatalog`): sin Ruta Expresa, tarifa valle y horario de domingo. Hay que actualizarlos cada año.
+- Feriados nacionales dic-2026 a dic-2027 (`ChileanHolidaysCatalog`): sin Ruta Expresa, tarifa valle y horario de domingo. Los del año siguiente pueden llegar con el paquete de datos.
 
 ## Operación
 - **Avisos de ruta:** Metro cerrado (con la próxima apertura), llegada después del cierre (23:00), combinaciones en la última media hora y feriado sin Ruta Expresa.
@@ -48,6 +49,7 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 - **Hora de salida:** "Salir ahora" o elegir día (hasta 6 días adelante) y hora; recalcula expresa, tarifa y avisos para ese momento. La alerta de bajada solo se activa con "Salir ahora".
 - **Mapa en la ruta:** dentro de la lista se mueve con dos dedos (un dedo desplaza la pantalla) y tiene botón de pantalla completa con zoom y grilla.
 - **Atajos y widget:** al mantener presionado el ícono aparecen las últimas rutas (abren la app con origen y destino listos). El widget muestra la última estación más cercana calculada y al tocarlo abre Cercanas, que la actualiza; no usa ubicación en segundo plano.
+- **Datos actualizables:** al abrir la app (a lo más una vez al día, se puede apagar en Ajustes) se descarga `data/metro-pack.json` de la rama `main`. Trae la red completa, feriados y tarifas; se valida entero antes de usarse y se aplica al instante. Sin conexión, con un archivo dañado o con datos inválidos se siguen usando los actuales; el APK siempre trae su propia copia.
 - **Firma fija (opcional):** con los secrets `METRO_KEYSTORE_BASE64` y `METRO_KEYSTORE_PASSWORD` en GitHub, el CI firma debug y release con la misma llave, así cada APK se instala encima del anterior. El `versionCode` es el número de ejecución del CI.
 
 ### Datos provisorios (marcados en la app)
@@ -56,5 +58,12 @@ Horario de expresa: lunes a viernes 06:00–09:00 y 18:00–21:00, o manual (Sie
 - Mejor vagón: estimación genérica (vagones centrales) hasta que guardes tu propio dato desde la pantalla de ruta.
 - Tiempos de viaje: modelo por distancia (42 km/h + 0,8 min por parada), no horarios oficiales.
 
+### Publicar datos nuevos
+1. Edita `data/metro-pack.json` (una estación, una clasificación de Ruta Expresa, los feriados del año siguiente, una tarifa).
+2. Sube `dataVersion` (forma `aaaammddnn`, por ejemplo `2027010501`).
+3. Súbelo a `main`. El CI lo valida con los tests (`el paquete publicado es valido…`); un paquete inválido también se rechaza en el teléfono.
+
+Si el cambio va además en los catálogos del código, sube `BundledData.VERSION` y regenera el archivo con `./gradlew :app:testDebugUnitTest -PwritePack`. Un test exige que el archivo nunca quede atrás de los datos embebidos.
+
 ## Tests
-`./gradlew :app:testDebugUnitTest` — 44 tests JVM: catálogo, motor de rutas (A* = Dijkstra, expresa Roja/Verde, cambio en estación Común, extensión L2, cambio L5), horario de expresa, tarifas, feriados, avisos de cierre, estaciones cercanas y plan de alerta. GitHub Actions corre además `assembleDebug` y `assembleRelease` (R8) en cada push.
+`./gradlew :app:testDebugUnitTest` — 68 tests JVM: catálogo, motor de rutas (A* = Dijkstra, expresa Roja/Verde, cambio en estación Común, extensión L2, cambio L5), horario de expresa, tarifas, feriados, avisos de cierre, estaciones cercanas, plan de alerta y paquete de datos (formato, validaciones, descarga, respaldo y ETag). GitHub Actions corre además `assembleDebug` y `assembleRelease` (R8) en cada push.

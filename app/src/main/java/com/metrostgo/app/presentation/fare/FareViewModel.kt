@@ -3,8 +3,10 @@ package com.metrostgo.app.presentation.fare
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.metrostgo.app.domain.model.DayType
+import com.metrostgo.app.domain.model.FareBlock
 import com.metrostgo.app.domain.model.FareProfile
 import com.metrostgo.app.domain.model.FareQuote
+import com.metrostgo.app.domain.repository.MetroDataProvider
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import com.metrostgo.app.domain.usecase.CalculateFareUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +19,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -27,6 +30,8 @@ data class FareUiState(
     val time: LocalTime? = null,
     val quote: FareQuote? = null,
     val allProfiles: List<FareQuote> = emptyList(),
+    /** Tarifa adulto por tramo según los datos vigentes. */
+    val adultFares: Map<FareBlock, Int> = emptyMap(),
 ) {
     val usesNow: Boolean get() = dayType == null && time == null
 }
@@ -35,6 +40,7 @@ data class FareUiState(
 class FareViewModel @Inject constructor(
     private val calculateFare: CalculateFareUseCase,
     private val preferencesRepository: UserPreferencesRepository,
+    dataProvider: MetroDataProvider,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FareUiState())
@@ -42,7 +48,8 @@ class FareViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            preferencesRepository.preferences.collect { prefs ->
+            // También recalcula si llegan tarifas nuevas con un paquete de datos.
+            combine(preferencesRepository.preferences, dataProvider.dataSet) { prefs, _ -> prefs }.collect { prefs ->
                 _uiState.update { it.copy(profile = prefs.fareProfile) }
                 recalculate()
             }
@@ -72,7 +79,11 @@ class FareViewModel @Inject constructor(
         val state = _uiState.value
         val at = resolveDateTime(state.dayType, state.time)
         _uiState.update {
-            it.copy(quote = calculateFare(state.profile, at), allProfiles = calculateFare.allProfiles(at))
+            it.copy(
+                quote = calculateFare(state.profile, at),
+                allProfiles = calculateFare.allProfiles(at),
+                adultFares = calculateFare.adultFares(),
+            )
         }
     }
 

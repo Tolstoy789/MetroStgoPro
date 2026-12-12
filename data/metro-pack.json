@@ -1,0 +1,2516 @@
+{
+    "schemaVersion": 1,
+    "dataVersion": 2026121201,
+    "note": "Datos de la red que descarga MetroStgo Pro. Generado desde los catálogos de la app; para publicar un cambio, edita este archivo, sube dataVersion (aaaammddnn) y súbelo a main.",
+    "lines": [
+        {
+            "id": "L1",
+            "name": "Línea 1",
+            "color": "#FFE3000B",
+            "status": "OPERATIONAL",
+            "stations": [
+                "san-pablo",
+                "neptuno",
+                "pajaritos",
+                "las-rejas",
+                "ecuador",
+                "san-alberto-hurtado",
+                "universidad-de-santiago",
+                "estacion-central",
+                "union-latinoamericana",
+                "republica",
+                "los-heroes",
+                "la-moneda",
+                "universidad-de-chile",
+                "santa-lucia",
+                "universidad-catolica",
+                "baquedano",
+                "salvador",
+                "manuel-montt",
+                "pedro-de-valdivia",
+                "los-leones",
+                "tobalaba",
+                "el-golf",
+                "alcantara",
+                "escuela-militar",
+                "manquehue",
+                "hernando-de-magallanes",
+                "los-dominicos"
+            ]
+        },
+        {
+            "id": "L2",
+            "name": "Línea 2",
+            "color": "#FFFFB800",
+            "status": "OPERATIONAL",
+            "express": true,
+            "stations": [
+                "vespucio-norte",
+                "zapadores",
+                "dorsal",
+                "einstein",
+                "cementerios",
+                "cerro-blanco",
+                "patronato",
+                "puente-cal-y-canto",
+                "santa-ana",
+                "los-heroes",
+                "toesca",
+                "parque-o-higgins",
+                "rondizzoni",
+                "franklin",
+                "el-llano",
+                "san-miguel",
+                "lo-vial",
+                "departamental",
+                "ciudad-del-nino",
+                "lo-ovalle",
+                "el-parron",
+                "la-cisterna",
+                "el-bosque",
+                "observatorio",
+                "copa-lo-martinez",
+                "hospital-el-pino"
+            ]
+        },
+        {
+            "id": "L3",
+            "name": "Línea 3",
+            "color": "#FF8B5A2B",
+            "status": "OPERATIONAL",
+            "stations": [
+                "plaza-quilicura",
+                "lo-cruzat",
+                "ferrocarril",
+                "los-libertadores",
+                "cardenal-caro",
+                "vivaceta",
+                "conchali",
+                "plaza-chacabuco",
+                "hospitales",
+                "puente-cal-y-canto",
+                "plaza-de-armas",
+                "universidad-de-chile",
+                "parque-almagro",
+                "matta",
+                "irarrazaval",
+                "monsenor-eyzaguirre",
+                "nunoa",
+                "chile-espana",
+                "villa-frei",
+                "plaza-egana",
+                "fernando-castillo-velasco"
+            ]
+        },
+        {
+            "id": "L4",
+            "name": "Línea 4",
+            "color": "#FF0058A8",
+            "status": "OPERATIONAL",
+            "express": true,
+            "stations": [
+                "tobalaba",
+                "cristobal-colon",
+                "francisco-bilbao",
+                "principe-de-gales",
+                "simon-bolivar",
+                "plaza-egana",
+                "los-orientales",
+                "grecia",
+                "los-presidentes",
+                "quilin",
+                "las-torres",
+                "macul",
+                "vicuna-mackenna",
+                "vicente-valdes",
+                "rojas-magallanes",
+                "trinidad",
+                "san-jose-de-la-estrella",
+                "los-quillayes",
+                "elisa-correa",
+                "hospital-sotero-del-rio",
+                "protectora-de-la-infancia",
+                "las-mercedes",
+                "plaza-de-puente-alto"
+            ]
+        },
+        {
+            "id": "L4A",
+            "name": "Línea 4A",
+            "color": "#FF39A9DC",
+            "status": "OPERATIONAL",
+            "stations": [
+                "vicuna-mackenna",
+                "santa-julia",
+                "la-granja",
+                "santa-rosa",
+                "san-ramon",
+                "la-cisterna"
+            ]
+        },
+        {
+            "id": "L5",
+            "name": "Línea 5",
+            "color": "#FF00965E",
+            "status": "OPERATIONAL",
+            "express": true,
+            "stations": [
+                "plaza-de-maipu",
+                "santiago-bueras",
+                "del-sol",
+                "monte-tabor",
+                "las-parcelas",
+                "laguna-sur",
+                "barrancas",
+                "pudahuel",
+                "san-pablo",
+                "lo-prado",
+                "blanqueado",
+                "gruta-de-lourdes",
+                "quinta-normal",
+                "cumming",
+                "santa-ana",
+                "plaza-de-armas",
+                "bellas-artes",
+                "baquedano",
+                "parque-bustamante",
+                "santa-isabel",
+                "irarrazaval",
+                "nuble",
+                "rodrigo-de-araya",
+                "carlos-valdovinos",
+                "camino-agricola",
+                "san-joaquin",
+                "pedrero",
+                "mirador",
+                "bellavista-de-la-florida",
+                "vicente-valdes"
+            ]
+        },
+        {
+            "id": "L6",
+            "name": "Línea 6",
+            "color": "#FF8E3A96",
+            "status": "OPERATIONAL",
+            "stations": [
+                "cerrillos",
+                "lo-valledor",
+                "presidente-pedro-aguirre-cerda",
+                "franklin",
+                "bio-bio",
+                "nuble",
+                "estadio-nacional",
+                "nunoa",
+                "ines-de-suarez",
+                "los-leones"
+            ]
+        },
+        {
+            "id": "L7",
+            "name": "Línea 7",
+            "color": "#FF5C6670",
+            "status": "UNDER_CONSTRUCTION",
+            "opening": "fines de 2028",
+            "stations": [
+                "brasil",
+                "jose-miguel-infante",
+                "salvador-gutierrez",
+                "huelen",
+                "cerro-navia",
+                "radal",
+                "walker-martinez",
+                "matucana",
+                "mapocho",
+                "puente-cal-y-canto",
+                "baquedano",
+                "pedro-de-valdivia",
+                "isidora-goyenechea",
+                "vitacura",
+                "americo-vespucio",
+                "parque-araucano",
+                "geronimo-de-alderete",
+                "padre-hurtado",
+                "estoril"
+            ]
+        },
+        {
+            "id": "L8",
+            "name": "Línea 8",
+            "color": "#FFF39200",
+            "status": "PLANNED",
+            "opening": "por confirmar",
+            "stations": [
+                "los-leones",
+                "eliodoro-yanez",
+                "diagonal-oriente",
+                "chile-espana",
+                "l8-grecia",
+                "l8-rodrigo-de-araya",
+                "l8-quilin",
+                "l8-las-torres",
+                "macul",
+                "l8-walker-martinez",
+                "l8-rojas-magallanes",
+                "l8-trinidad",
+                "portales",
+                "mall-plaza-tobalaba"
+            ]
+        },
+        {
+            "id": "L9",
+            "name": "Línea 9",
+            "color": "#FFE5007E",
+            "status": "UNDER_CONSTRUCTION",
+            "opening": "2030–2033 por etapas",
+            "stations": [
+                "puente-cal-y-canto",
+                "santa-lucia",
+                "matta",
+                "l9-nuble",
+                "bio-bio",
+                "pedro-alarcon",
+                "la-legua",
+                "l9-departamental",
+                "l9-lo-ovalle",
+                "linares",
+                "santa-rosa",
+                "hospital-padre-hurtado",
+                "el-observatorio",
+                "plaza-la-pintana",
+                "la-primavera",
+                "eyzaguirre",
+                "juanita",
+                "ejercito-libertador",
+                "plaza-de-puente-alto"
+            ]
+        }
+    ],
+    "stations": [
+        {
+            "id": "san-pablo",
+            "name": "San Pablo",
+            "lines": [
+                "L1",
+                "L5"
+            ],
+            "lat": -33.445308,
+            "lng": -70.723139,
+            "gx": 0.1847,
+            "gy": 0.3417,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "neptuno",
+            "name": "Neptuno",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.451508,
+            "lng": -70.722678,
+            "gx": 0.1867,
+            "gy": 0.3651
+        },
+        {
+            "id": "pajaritos",
+            "name": "Pajaritos",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.457394,
+            "lng": -70.715978,
+            "gx": 0.215,
+            "gy": 0.3872
+        },
+        {
+            "id": "las-rejas",
+            "name": "Las Rejas",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.457294,
+            "lng": -70.705583,
+            "gx": 0.259,
+            "gy": 0.3869
+        },
+        {
+            "id": "ecuador",
+            "name": "Ecuador",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.4558,
+            "lng": -70.699361,
+            "gx": 0.2854,
+            "gy": 0.3812
+        },
+        {
+            "id": "san-alberto-hurtado",
+            "name": "San Alberto Hurtado",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.454153,
+            "lng": -70.692169,
+            "gx": 0.3158,
+            "gy": 0.375
+        },
+        {
+            "id": "universidad-de-santiago",
+            "name": "Universidad de Santiago",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.452772,
+            "lng": -70.686019,
+            "gx": 0.3418,
+            "gy": 0.3698
+        },
+        {
+            "id": "estacion-central",
+            "name": "Estación Central",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.450831,
+            "lng": -70.679,
+            "gx": 0.3716,
+            "gy": 0.3625
+        },
+        {
+            "id": "union-latinoamericana",
+            "name": "Unión Latinoamericana",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.449603,
+            "lng": -70.674278,
+            "gx": 0.3915,
+            "gy": 0.3579
+        },
+        {
+            "id": "republica",
+            "name": "República",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.447764,
+            "lng": -70.667569,
+            "gx": 0.42,
+            "gy": 0.351
+        },
+        {
+            "id": "los-heroes",
+            "name": "Los Héroes",
+            "lines": [
+                "L1",
+                "L2"
+            ],
+            "lat": -33.446169,
+            "lng": -70.660442,
+            "gx": 0.4501,
+            "gy": 0.345,
+            "express": {
+                "L2": "COMUN"
+            }
+        },
+        {
+            "id": "la-moneda",
+            "name": "La Moneda",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.445028,
+            "lng": -70.655667,
+            "gx": 0.4703,
+            "gy": 0.3407
+        },
+        {
+            "id": "universidad-de-chile",
+            "name": "Universidad de Chile",
+            "lines": [
+                "L1",
+                "L3"
+            ],
+            "lat": -33.44375,
+            "lng": -70.650344,
+            "gx": 0.4929,
+            "gy": 0.3359
+        },
+        {
+            "id": "santa-lucia",
+            "name": "Santa Lucía",
+            "lines": [
+                "L1"
+            ],
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.442611,
+            "lng": -70.645111,
+            "gx": 0.515,
+            "gy": 0.3316
+        },
+        {
+            "id": "universidad-catolica",
+            "name": "Universidad Católica",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.440222,
+            "lng": -70.640386,
+            "gx": 0.535,
+            "gy": 0.3226
+        },
+        {
+            "id": "baquedano",
+            "name": "Baquedano",
+            "lines": [
+                "L1",
+                "L5"
+            ],
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.4374,
+            "lng": -70.634892,
+            "gx": 0.5583,
+            "gy": 0.312,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "salvador",
+            "name": "Salvador",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.432656,
+            "lng": -70.626086,
+            "gx": 0.5956,
+            "gy": 0.2941
+        },
+        {
+            "id": "manuel-montt",
+            "name": "Manuel Montt",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.428569,
+            "lng": -70.619811,
+            "gx": 0.6221,
+            "gy": 0.2787
+        },
+        {
+            "id": "pedro-de-valdivia",
+            "name": "Pedro de Valdivia",
+            "lines": [
+                "L1"
+            ],
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.425419,
+            "lng": -70.614483,
+            "gx": 0.6447,
+            "gy": 0.2669
+        },
+        {
+            "id": "los-leones",
+            "name": "Los Leones",
+            "lines": [
+                "L1",
+                "L6"
+            ],
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.421719,
+            "lng": -70.609667,
+            "gx": 0.6651,
+            "gy": 0.253
+        },
+        {
+            "id": "tobalaba",
+            "name": "Tobalaba",
+            "lines": [
+                "L1",
+                "L4"
+            ],
+            "lat": -33.418056,
+            "lng": -70.601667,
+            "gx": 0.6989,
+            "gy": 0.2392,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "el-golf",
+            "name": "El Golf",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.416539,
+            "lng": -70.595422,
+            "gx": 0.7254,
+            "gy": 0.2335
+        },
+        {
+            "id": "alcantara",
+            "name": "Alcántara",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.415339,
+            "lng": -70.589528,
+            "gx": 0.7503,
+            "gy": 0.2289
+        },
+        {
+            "id": "escuela-militar",
+            "name": "Escuela Militar",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.414267,
+            "lng": -70.58465,
+            "gx": 0.771,
+            "gy": 0.2249
+        },
+        {
+            "id": "manquehue",
+            "name": "Manquehue",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.408783,
+            "lng": -70.567183,
+            "gx": 0.8449,
+            "gy": 0.2043
+        },
+        {
+            "id": "hernando-de-magallanes",
+            "name": "Hernando de Magallanes",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.408217,
+            "lng": -70.556111,
+            "gx": 0.8918,
+            "gy": 0.2021
+        },
+        {
+            "id": "los-dominicos",
+            "name": "Los Dominicos",
+            "lines": [
+                "L1"
+            ],
+            "lat": -33.407886111,
+            "lng": -70.544883333,
+            "gx": 0.9393,
+            "gy": 0.2009
+        },
+        {
+            "id": "vespucio-norte",
+            "name": "Vespucio Norte",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.38077,
+            "lng": -70.64635,
+            "gx": 0.5098,
+            "gy": 0.0988,
+            "express": {
+                "L2": "COMUN"
+            }
+        },
+        {
+            "id": "zapadores",
+            "name": "Zapadores",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.3909,
+            "lng": -70.6425,
+            "gx": 0.5261,
+            "gy": 0.137,
+            "express": {
+                "L2": "COMUN"
+            }
+        },
+        {
+            "id": "dorsal",
+            "name": "Dorsal",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.397008,
+            "lng": -70.642736,
+            "gx": 0.5251,
+            "gy": 0.1599,
+            "express": {
+                "L2": "ROJA"
+            }
+        },
+        {
+            "id": "einstein",
+            "name": "Einstein",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.4057,
+            "lng": -70.6432,
+            "gx": 0.5231,
+            "gy": 0.1927,
+            "express": {
+                "L2": "VERDE"
+            }
+        },
+        {
+            "id": "cementerios",
+            "name": "Cementerios",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.414036,
+            "lng": -70.643586,
+            "gx": 0.5215,
+            "gy": 0.224,
+            "express": {
+                "L2": "ROJA"
+            }
+        },
+        {
+            "id": "cerro-blanco",
+            "name": "Cerro Blanco",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.422017,
+            "lng": -70.644842,
+            "gx": 0.5162,
+            "gy": 0.2541,
+            "express": {
+                "L2": "VERDE"
+            }
+        },
+        {
+            "id": "patronato",
+            "name": "Patronato",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.429603,
+            "lng": -70.647125,
+            "gx": 0.5065,
+            "gy": 0.2826,
+            "express": {
+                "L2": "ROJA"
+            }
+        },
+        {
+            "id": "puente-cal-y-canto",
+            "name": "Puente Cal y Canto",
+            "lines": [
+                "L2",
+                "L3"
+            ],
+            "planned": [
+                "L7",
+                "L9"
+            ],
+            "lat": -33.433092,
+            "lng": -70.651828,
+            "gx": 0.4866,
+            "gy": 0.2958,
+            "express": {
+                "L2": "COMUN"
+            }
+        },
+        {
+            "id": "santa-ana",
+            "name": "Santa Ana",
+            "lines": [
+                "L2",
+                "L5"
+            ],
+            "lat": -33.438153,
+            "lng": -70.659914,
+            "gx": 0.4524,
+            "gy": 0.3148,
+            "express": {
+                "L2": "COMUN",
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "toesca",
+            "name": "Toesca",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.452911,
+            "lng": -70.658581,
+            "gx": 0.458,
+            "gy": 0.3704,
+            "express": {
+                "L2": "VERDE"
+            }
+        },
+        {
+            "id": "parque-o-higgins",
+            "name": "Parque O'Higgins",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.461647,
+            "lng": -70.656772,
+            "gx": 0.4657,
+            "gy": 0.4032,
+            "express": {
+                "L2": "ROJA"
+            }
+        },
+        {
+            "id": "rondizzoni",
+            "name": "Rondizzoni",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.469664,
+            "lng": -70.656336,
+            "gx": 0.4675,
+            "gy": 0.4334,
+            "express": {
+                "L2": "VERDE"
+            }
+        },
+        {
+            "id": "franklin",
+            "name": "Franklin",
+            "lines": [
+                "L2",
+                "L6"
+            ],
+            "lat": -33.476579,
+            "lng": -70.649289,
+            "gx": 0.4973,
+            "gy": 0.4594,
+            "express": {
+                "L2": "COMUN"
+            }
+        },
+        {
+            "id": "el-llano",
+            "name": "El Llano",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.4827,
+            "lng": -70.6497,
+            "gx": 0.4956,
+            "gy": 0.4825,
+            "express": {
+                "L2": "ROJA"
+            }
+        },
+        {
+            "id": "san-miguel",
+            "name": "San Miguel",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.4888,
+            "lng": -70.6511,
+            "gx": 0.4897,
+            "gy": 0.5054,
+            "express": {
+                "L2": "VERDE"
+            }
+        },
+        {
+            "id": "lo-vial",
+            "name": "Lo Vial",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.4969,
+            "lng": -70.653,
+            "gx": 0.4816,
+            "gy": 0.5359,
+            "express": {
+                "L2": "ROJA"
+            }
+        },
+        {
+            "id": "departamental",
+            "name": "Departamental",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.5024,
+            "lng": -70.6546,
+            "gx": 0.4749,
+            "gy": 0.5566,
+            "express": {
+                "L2": "VERDE"
+            }
+        },
+        {
+            "id": "ciudad-del-nino",
+            "name": "Ciudad del Niño",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.5095,
+            "lng": -70.6566,
+            "gx": 0.4664,
+            "gy": 0.5833,
+            "express": {
+                "L2": "ROJA"
+            }
+        },
+        {
+            "id": "lo-ovalle",
+            "name": "Lo Ovalle",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.517333333,
+            "lng": -70.658888888,
+            "gx": 0.4567,
+            "gy": 0.6128,
+            "express": {
+                "L2": "COMUN"
+            }
+        },
+        {
+            "id": "el-parron",
+            "name": "El Parrón",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.5265,
+            "lng": -70.6616,
+            "gx": 0.4452,
+            "gy": 0.6473,
+            "express": {
+                "L2": "VERDE"
+            }
+        },
+        {
+            "id": "la-cisterna",
+            "name": "La Cisterna",
+            "lines": [
+                "L2",
+                "L4A"
+            ],
+            "lat": -33.537378,
+            "lng": -70.664397,
+            "gx": 0.4334,
+            "gy": 0.6883,
+            "express": {
+                "L2": "COMUN"
+            }
+        },
+        {
+            "id": "el-bosque",
+            "name": "El Bosque",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.546416666,
+            "lng": -70.666972222,
+            "gx": 0.4225,
+            "gy": 0.7223
+        },
+        {
+            "id": "observatorio",
+            "name": "Observatorio",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.560416666,
+            "lng": -70.670361111,
+            "gx": 0.4081,
+            "gy": 0.775
+        },
+        {
+            "id": "copa-lo-martinez",
+            "name": "Copa Lo Martínez",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.57075,
+            "lng": -70.67375,
+            "gx": 0.3938,
+            "gy": 0.8139
+        },
+        {
+            "id": "hospital-el-pino",
+            "name": "Hospital El Pino",
+            "lines": [
+                "L2"
+            ],
+            "lat": -33.582833333,
+            "lng": -70.676472222,
+            "gx": 0.3823,
+            "gy": 0.8594
+        },
+        {
+            "id": "plaza-quilicura",
+            "name": "Plaza Quilicura",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.365888888,
+            "lng": -70.728833333,
+            "gx": 0.1606,
+            "gy": 0.0428
+        },
+        {
+            "id": "lo-cruzat",
+            "name": "Lo Cruzat",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.366527777,
+            "lng": -70.720416666,
+            "gx": 0.1962,
+            "gy": 0.0452
+        },
+        {
+            "id": "ferrocarril",
+            "name": "Ferrocarril",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.365138888,
+            "lng": -70.705333333,
+            "gx": 0.2601,
+            "gy": 0.04
+        },
+        {
+            "id": "los-libertadores",
+            "name": "Los Libertadores",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.36542,
+            "lng": -70.69198,
+            "gx": 0.3166,
+            "gy": 0.0411
+        },
+        {
+            "id": "cardenal-caro",
+            "name": "Cardenal Caro",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.373111111,
+            "lng": -70.686083333,
+            "gx": 0.3416,
+            "gy": 0.07
+        },
+        {
+            "id": "vivaceta",
+            "name": "Vivaceta",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.38525,
+            "lng": -70.679333333,
+            "gx": 0.3701,
+            "gy": 0.1157
+        },
+        {
+            "id": "conchali",
+            "name": "Conchalí",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.397388888,
+            "lng": -70.669638888,
+            "gx": 0.4112,
+            "gy": 0.1614
+        },
+        {
+            "id": "plaza-chacabuco",
+            "name": "Plaza Chacabuco",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.406361111,
+            "lng": -70.661055555,
+            "gx": 0.4475,
+            "gy": 0.1952
+        },
+        {
+            "id": "hospitales",
+            "name": "Hospitales",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.417916666,
+            "lng": -70.655972222,
+            "gx": 0.469,
+            "gy": 0.2386
+        },
+        {
+            "id": "plaza-de-armas",
+            "name": "Plaza de Armas",
+            "lines": [
+                "L3",
+                "L5"
+            ],
+            "lat": -33.43741,
+            "lng": -70.6513,
+            "gx": 0.4888,
+            "gy": 0.312,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "parque-almagro",
+            "name": "Parque Almagro",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.451694444,
+            "lng": -70.650833333,
+            "gx": 0.4908,
+            "gy": 0.3658
+        },
+        {
+            "id": "matta",
+            "name": "Matta",
+            "lines": [
+                "L3"
+            ],
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.457916666,
+            "lng": -70.643,
+            "gx": 0.524,
+            "gy": 0.3892
+        },
+        {
+            "id": "irarrazaval",
+            "name": "Irarrázaval",
+            "lines": [
+                "L3",
+                "L5"
+            ],
+            "lat": -33.452406,
+            "lng": -70.628989,
+            "gx": 0.5833,
+            "gy": 0.3685,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "monsenor-eyzaguirre",
+            "name": "Monseñor Eyzaguirre",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.453416666,
+            "lng": -70.614,
+            "gx": 0.6467,
+            "gy": 0.3723
+        },
+        {
+            "id": "nunoa",
+            "name": "Ñuñoa",
+            "lines": [
+                "L3",
+                "L6"
+            ],
+            "lat": -33.454166666,
+            "lng": -70.604972222,
+            "gx": 0.6849,
+            "gy": 0.3751
+        },
+        {
+            "id": "chile-espana",
+            "name": "Chile España",
+            "lines": [
+                "L3"
+            ],
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.455277777,
+            "lng": -70.5975,
+            "gx": 0.7166,
+            "gy": 0.3793
+        },
+        {
+            "id": "villa-frei",
+            "name": "Villa Frei",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.454527777,
+            "lng": -70.580083333,
+            "gx": 0.7903,
+            "gy": 0.3764
+        },
+        {
+            "id": "plaza-egana",
+            "name": "Plaza Egaña",
+            "lines": [
+                "L3",
+                "L4"
+            ],
+            "lat": -33.453411,
+            "lng": -70.570753,
+            "gx": 0.8298,
+            "gy": 0.3722,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "fernando-castillo-velasco",
+            "name": "Fernando Castillo Velasco",
+            "lines": [
+                "L3"
+            ],
+            "lat": -33.452416666,
+            "lng": -70.557916666,
+            "gx": 0.8842,
+            "gy": 0.3685
+        },
+        {
+            "id": "cristobal-colon",
+            "name": "Cristóbal Colón",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.426353,
+            "lng": -70.5911,
+            "gx": 0.7437,
+            "gy": 0.2704,
+            "express": {
+                "L4": "VERDE"
+            }
+        },
+        {
+            "id": "francisco-bilbao",
+            "name": "Francisco Bilbao",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.431811,
+            "lng": -70.584764,
+            "gx": 0.7705,
+            "gy": 0.2909,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "principe-de-gales",
+            "name": "Príncipe de Gales",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.439136,
+            "lng": -70.573111,
+            "gx": 0.8198,
+            "gy": 0.3185,
+            "express": {
+                "L4": "ROJA"
+            }
+        },
+        {
+            "id": "simon-bolivar",
+            "name": "Simón Bolívar",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.445886,
+            "lng": -70.572028,
+            "gx": 0.8244,
+            "gy": 0.3439,
+            "express": {
+                "L4": "VERDE"
+            }
+        },
+        {
+            "id": "los-orientales",
+            "name": "Los Orientales",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.462372,
+            "lng": -70.57375,
+            "gx": 0.8171,
+            "gy": 0.406,
+            "express": {
+                "L4": "ROJA"
+            }
+        },
+        {
+            "id": "grecia",
+            "name": "Grecia",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.46915833,
+            "lng": -70.57648056,
+            "gx": 0.8056,
+            "gy": 0.4315,
+            "express": {
+                "L4": "VERDE"
+            }
+        },
+        {
+            "id": "los-presidentes",
+            "name": "Los Presidentes",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.479927,
+            "lng": -70.578672,
+            "gx": 0.7963,
+            "gy": 0.472,
+            "express": {
+                "L4": "ROJA"
+            }
+        },
+        {
+            "id": "quilin",
+            "name": "Quilín",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.487922,
+            "lng": -70.580333,
+            "gx": 0.7893,
+            "gy": 0.5021,
+            "express": {
+                "L4": "VERDE"
+            }
+        },
+        {
+            "id": "las-torres",
+            "name": "Las Torres",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.49885,
+            "lng": -70.586336,
+            "gx": 0.7638,
+            "gy": 0.5433,
+            "express": {
+                "L4": "ROJA"
+            }
+        },
+        {
+            "id": "macul",
+            "name": "Macul",
+            "lines": [
+                "L4"
+            ],
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.509258,
+            "lng": -70.590072,
+            "gx": 0.748,
+            "gy": 0.5824,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "vicuna-mackenna",
+            "name": "Vicuña Mackenna",
+            "lines": [
+                "L4",
+                "L4A"
+            ],
+            "lat": -33.519675,
+            "lng": -70.596167,
+            "gx": 0.7222,
+            "gy": 0.6216,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "vicente-valdes",
+            "name": "Vicente Valdés",
+            "lines": [
+                "L4",
+                "L5"
+            ],
+            "lat": -33.526514,
+            "lng": -70.596764,
+            "gx": 0.7197,
+            "gy": 0.6474,
+            "express": {
+                "L4": "COMUN",
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "rojas-magallanes",
+            "name": "Rojas Magallanes",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.536278,
+            "lng": -70.592675,
+            "gx": 0.737,
+            "gy": 0.6841,
+            "express": {
+                "L4": "VERDE"
+            }
+        },
+        {
+            "id": "trinidad",
+            "name": "Trinidad",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.545986,
+            "lng": -70.588281,
+            "gx": 0.7556,
+            "gy": 0.7207,
+            "express": {
+                "L4": "ROJA"
+            }
+        },
+        {
+            "id": "san-jose-de-la-estrella",
+            "name": "San José de la Estrella",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.553597,
+            "lng": -70.586558,
+            "gx": 0.7629,
+            "gy": 0.7493,
+            "express": {
+                "L4": "VERDE"
+            }
+        },
+        {
+            "id": "los-quillayes",
+            "name": "Los Quillayes",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.561389,
+            "lng": -70.585278,
+            "gx": 0.7683,
+            "gy": 0.7786,
+            "express": {
+                "L4": "ROJA"
+            }
+        },
+        {
+            "id": "elisa-correa",
+            "name": "Elisa Correa",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.569444,
+            "lng": -70.583889,
+            "gx": 0.7742,
+            "gy": 0.809,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "hospital-sotero-del-rio",
+            "name": "Hospital Sótero del Río",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.576944,
+            "lng": -70.582222,
+            "gx": 0.7813,
+            "gy": 0.8372,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "protectora-de-la-infancia",
+            "name": "Protectora de la Infancia",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.589717,
+            "lng": -70.579872,
+            "gx": 0.7912,
+            "gy": 0.8853,
+            "express": {
+                "L4": "VERDE"
+            }
+        },
+        {
+            "id": "las-mercedes",
+            "name": "Las Mercedes",
+            "lines": [
+                "L4"
+            ],
+            "lat": -33.601575,
+            "lng": -70.57745,
+            "gx": 0.8015,
+            "gy": 0.9299,
+            "express": {
+                "L4": "ROJA"
+            }
+        },
+        {
+            "id": "plaza-de-puente-alto",
+            "name": "Plaza de Puente Alto",
+            "lines": [
+                "L4"
+            ],
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.609574,
+            "lng": -70.5759,
+            "gx": 0.808,
+            "gy": 0.96,
+            "express": {
+                "L4": "COMUN"
+            }
+        },
+        {
+            "id": "santa-julia",
+            "name": "Santa Julia",
+            "lines": [
+                "L4A"
+            ],
+            "lat": -33.531192,
+            "lng": -70.605603,
+            "gx": 0.6823,
+            "gy": 0.665
+        },
+        {
+            "id": "la-granja",
+            "name": "La Granja",
+            "lines": [
+                "L4A"
+            ],
+            "lat": -33.54111111,
+            "lng": -70.61611111,
+            "gx": 0.6378,
+            "gy": 0.7023
+        },
+        {
+            "id": "santa-rosa",
+            "name": "Santa Rosa",
+            "lines": [
+                "L4A"
+            ],
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.54239167,
+            "lng": -70.63419722,
+            "gx": 0.5612,
+            "gy": 0.7071
+        },
+        {
+            "id": "san-ramon",
+            "name": "San Ramón",
+            "lines": [
+                "L4A"
+            ],
+            "lat": -33.54116944,
+            "lng": -70.64327222,
+            "gx": 0.5228,
+            "gy": 0.7025
+        },
+        {
+            "id": "plaza-de-maipu",
+            "name": "Plaza de Maipú",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.50993,
+            "lng": -70.75732,
+            "gx": 0.04,
+            "gy": 0.585,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "santiago-bueras",
+            "name": "Santiago Bueras",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.496975,
+            "lng": -70.757092,
+            "gx": 0.041,
+            "gy": 0.5362,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "del-sol",
+            "name": "Del Sol",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.489992,
+            "lng": -70.752956,
+            "gx": 0.0585,
+            "gy": 0.5099,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "monte-tabor",
+            "name": "Monte Tabor",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.482242,
+            "lng": -70.745439,
+            "gx": 0.0903,
+            "gy": 0.4808,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "las-parcelas",
+            "name": "Las Parcelas",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.4752,
+            "lng": -70.74,
+            "gx": 0.1133,
+            "gy": 0.4542,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "laguna-sur",
+            "name": "Laguna Sur",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.4624,
+            "lng": -70.7379,
+            "gx": 0.1222,
+            "gy": 0.4061,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "barrancas",
+            "name": "Barrancas",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.45291111,
+            "lng": -70.73941111,
+            "gx": 0.1158,
+            "gy": 0.3704,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "pudahuel",
+            "name": "Pudahuel",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.44494167,
+            "lng": -70.74105278,
+            "gx": 0.1089,
+            "gy": 0.3404,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "lo-prado",
+            "name": "Lo Prado",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.443161,
+            "lng": -70.716828,
+            "gx": 0.2114,
+            "gy": 0.3337,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "blanqueado",
+            "name": "Blanqueado",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.441119,
+            "lng": -70.706828,
+            "gx": 0.2538,
+            "gy": 0.326,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "gruta-de-lourdes",
+            "name": "Gruta de Lourdes",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.438267,
+            "lng": -70.690953,
+            "gx": 0.321,
+            "gy": 0.3152,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "quinta-normal",
+            "name": "Quinta Normal",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.440394,
+            "lng": -70.680311,
+            "gx": 0.366,
+            "gy": 0.3232,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "cumming",
+            "name": "Cumming",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.439075,
+            "lng": -70.668639,
+            "gx": 0.4154,
+            "gy": 0.3183,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "bellas-artes",
+            "name": "Bellas Artes",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.436578,
+            "lng": -70.644411,
+            "gx": 0.518,
+            "gy": 0.3089,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "parque-bustamante",
+            "name": "Parque Bustamante",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.442772,
+            "lng": -70.6315,
+            "gx": 0.5726,
+            "gy": 0.3322,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "santa-isabel",
+            "name": "Santa Isabel",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.447075,
+            "lng": -70.63045,
+            "gx": 0.5771,
+            "gy": 0.3484,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "nuble",
+            "name": "Ñuble",
+            "lines": [
+                "L5",
+                "L6"
+            ],
+            "lat": -33.4673461,
+            "lng": -70.6247406,
+            "gx": 0.6013,
+            "gy": 0.4247,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "rodrigo-de-araya",
+            "name": "Rodrigo de Araya",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.477622,
+            "lng": -70.622292,
+            "gx": 0.6116,
+            "gy": 0.4634,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "carlos-valdovinos",
+            "name": "Carlos Valdovinos",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.486539,
+            "lng": -70.619131,
+            "gx": 0.625,
+            "gy": 0.4969,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "camino-agricola",
+            "name": "Camino Agrícola",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.491892,
+            "lng": -70.617528,
+            "gx": 0.6318,
+            "gy": 0.5171,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "san-joaquin",
+            "name": "San Joaquín",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.499222,
+            "lng": -70.615972,
+            "gx": 0.6384,
+            "gy": 0.5447,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "pedrero",
+            "name": "Pedrero",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.508053,
+            "lng": -70.612369,
+            "gx": 0.6536,
+            "gy": 0.5779,
+            "express": {
+                "L5": "ROJA"
+            }
+        },
+        {
+            "id": "mirador",
+            "name": "Mirador",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.513417,
+            "lng": -70.605925,
+            "gx": 0.6809,
+            "gy": 0.5981,
+            "express": {
+                "L5": "VERDE"
+            }
+        },
+        {
+            "id": "bellavista-de-la-florida",
+            "name": "Bellavista de La Florida",
+            "lines": [
+                "L5"
+            ],
+            "lat": -33.520475,
+            "lng": -70.599394,
+            "gx": 0.7086,
+            "gy": 0.6247,
+            "express": {
+                "L5": "COMUN"
+            }
+        },
+        {
+            "id": "cerrillos",
+            "name": "Cerrillos",
+            "lines": [
+                "L6"
+            ],
+            "lat": -33.4834216,
+            "lng": -70.6955488,
+            "gx": 0.3015,
+            "gy": 0.4852
+        },
+        {
+            "id": "lo-valledor",
+            "name": "Lo Valledor",
+            "lines": [
+                "L6"
+            ],
+            "lat": -33.478389,
+            "lng": -70.6808986,
+            "gx": 0.3635,
+            "gy": 0.4662
+        },
+        {
+            "id": "presidente-pedro-aguirre-cerda",
+            "name": "Presidente Pedro Aguirre Cerda",
+            "lines": [
+                "L6"
+            ],
+            "lat": -33.4786705,
+            "lng": -70.6647887,
+            "gx": 0.4317,
+            "gy": 0.4673
+        },
+        {
+            "id": "bio-bio",
+            "name": "Bío Bío",
+            "lines": [
+                "L6"
+            ],
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.4764689,
+            "lng": -70.6421708,
+            "gx": 0.5275,
+            "gy": 0.459
+        },
+        {
+            "id": "estadio-nacional",
+            "name": "Estadio Nacional",
+            "lines": [
+                "L6"
+            ],
+            "lat": -33.4623662,
+            "lng": -70.6062098,
+            "gx": 0.6797,
+            "gy": 0.4059
+        },
+        {
+            "id": "ines-de-suarez",
+            "name": "Inés de Suárez",
+            "lines": [
+                "L6"
+            ],
+            "lat": -33.4387209,
+            "lng": -70.607319,
+            "gx": 0.675,
+            "gy": 0.3169
+        },
+        {
+            "id": "brasil",
+            "name": "Brasil",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.4035,
+            "lng": -70.73,
+            "gx": 0.1557,
+            "gy": 0.1844,
+            "approx": true
+        },
+        {
+            "id": "jose-miguel-infante",
+            "name": "José Miguel Infante",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.408,
+            "lng": -70.724,
+            "gx": 0.1811,
+            "gy": 0.2013,
+            "approx": true
+        },
+        {
+            "id": "salvador-gutierrez",
+            "name": "Salvador Gutiérrez",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.417,
+            "lng": -70.728,
+            "gx": 0.1641,
+            "gy": 0.2352,
+            "approx": true
+        },
+        {
+            "id": "huelen",
+            "name": "Huelén",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.425,
+            "lng": -70.729,
+            "gx": 0.1599,
+            "gy": 0.2653,
+            "approx": true
+        },
+        {
+            "id": "cerro-navia",
+            "name": "Cerro Navia",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.428,
+            "lng": -70.72,
+            "gx": 0.198,
+            "gy": 0.2766,
+            "approx": true
+        },
+        {
+            "id": "radal",
+            "name": "Radal",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.43,
+            "lng": -70.702,
+            "gx": 0.2742,
+            "gy": 0.2841,
+            "approx": true
+        },
+        {
+            "id": "walker-martinez",
+            "name": "Walker Martínez",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.431,
+            "lng": -70.693,
+            "gx": 0.3123,
+            "gy": 0.2879,
+            "approx": true
+        },
+        {
+            "id": "matucana",
+            "name": "Matucana",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.433,
+            "lng": -70.68,
+            "gx": 0.3673,
+            "gy": 0.2954,
+            "approx": true
+        },
+        {
+            "id": "mapocho",
+            "name": "Mapocho",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.4335,
+            "lng": -70.669,
+            "gx": 0.4139,
+            "gy": 0.2973,
+            "approx": true
+        },
+        {
+            "id": "isidora-goyenechea",
+            "name": "Isidora Goyenechea",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.4135,
+            "lng": -70.601,
+            "gx": 0.7018,
+            "gy": 0.222,
+            "approx": true
+        },
+        {
+            "id": "vitacura",
+            "name": "Vitacura",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.404,
+            "lng": -70.596,
+            "gx": 0.7229,
+            "gy": 0.1863,
+            "approx": true
+        },
+        {
+            "id": "americo-vespucio",
+            "name": "Américo Vespucio",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.399,
+            "lng": -70.586,
+            "gx": 0.7653,
+            "gy": 0.1674,
+            "approx": true
+        },
+        {
+            "id": "parque-araucano",
+            "name": "Parque Araucano",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.403,
+            "lng": -70.5755,
+            "gx": 0.8097,
+            "gy": 0.1825,
+            "approx": true
+        },
+        {
+            "id": "geronimo-de-alderete",
+            "name": "Gerónimo de Alderete",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.396,
+            "lng": -70.565,
+            "gx": 0.8542,
+            "gy": 0.1562,
+            "approx": true
+        },
+        {
+            "id": "padre-hurtado",
+            "name": "Padre Hurtado",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.391,
+            "lng": -70.552,
+            "gx": 0.9092,
+            "gy": 0.1373,
+            "approx": true
+        },
+        {
+            "id": "estoril",
+            "name": "Estoril",
+            "planned": [
+                "L7"
+            ],
+            "lat": -33.387,
+            "lng": -70.54,
+            "gx": 0.96,
+            "gy": 0.1223,
+            "approx": true
+        },
+        {
+            "id": "eliodoro-yanez",
+            "name": "Eliodoro Yáñez",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.43,
+            "lng": -70.607,
+            "gx": 0.6764,
+            "gy": 0.2841,
+            "approx": true
+        },
+        {
+            "id": "diagonal-oriente",
+            "name": "Diagonal Oriente",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.444,
+            "lng": -70.6005,
+            "gx": 0.7039,
+            "gy": 0.3368,
+            "approx": true
+        },
+        {
+            "id": "l8-grecia",
+            "name": "Grecia",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.4655,
+            "lng": -70.5985,
+            "gx": 0.7123,
+            "gy": 0.4177,
+            "approx": true
+        },
+        {
+            "id": "l8-rodrigo-de-araya",
+            "name": "Rodrigo de Araya",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.4765,
+            "lng": -70.599,
+            "gx": 0.7102,
+            "gy": 0.4591,
+            "approx": true
+        },
+        {
+            "id": "l8-quilin",
+            "name": "Quilín",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.4885,
+            "lng": -70.5985,
+            "gx": 0.7123,
+            "gy": 0.5043,
+            "approx": true
+        },
+        {
+            "id": "l8-las-torres",
+            "name": "Las Torres",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.499,
+            "lng": -70.5975,
+            "gx": 0.7166,
+            "gy": 0.5438,
+            "approx": true
+        },
+        {
+            "id": "l8-walker-martinez",
+            "name": "Walker Martínez",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.518,
+            "lng": -70.58,
+            "gx": 0.7907,
+            "gy": 0.6153,
+            "approx": true
+        },
+        {
+            "id": "l8-rojas-magallanes",
+            "name": "Rojas Magallanes",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.5335,
+            "lng": -70.577,
+            "gx": 0.8034,
+            "gy": 0.6737,
+            "approx": true
+        },
+        {
+            "id": "l8-trinidad",
+            "name": "Trinidad",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.544,
+            "lng": -70.5745,
+            "gx": 0.8139,
+            "gy": 0.7132,
+            "approx": true
+        },
+        {
+            "id": "portales",
+            "name": "Portales",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.56,
+            "lng": -70.564,
+            "gx": 0.8584,
+            "gy": 0.7734,
+            "approx": true
+        },
+        {
+            "id": "mall-plaza-tobalaba",
+            "name": "Mall Plaza Tobalaba",
+            "planned": [
+                "L8"
+            ],
+            "lat": -33.569,
+            "lng": -70.556,
+            "gx": 0.8923,
+            "gy": 0.8073,
+            "approx": true
+        },
+        {
+            "id": "l9-nuble",
+            "name": "Ñuble",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.4685,
+            "lng": -70.642,
+            "gx": 0.5282,
+            "gy": 0.429,
+            "approx": true
+        },
+        {
+            "id": "pedro-alarcon",
+            "name": "Pedro Alarcón",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.4855,
+            "lng": -70.6415,
+            "gx": 0.5303,
+            "gy": 0.493,
+            "approx": true
+        },
+        {
+            "id": "la-legua",
+            "name": "La Legua",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.4945,
+            "lng": -70.641,
+            "gx": 0.5324,
+            "gy": 0.5269,
+            "approx": true
+        },
+        {
+            "id": "l9-departamental",
+            "name": "Departamental",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.503,
+            "lng": -70.64,
+            "gx": 0.5367,
+            "gy": 0.5589,
+            "approx": true
+        },
+        {
+            "id": "l9-lo-ovalle",
+            "name": "Lo Ovalle",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.516,
+            "lng": -70.6385,
+            "gx": 0.543,
+            "gy": 0.6078,
+            "approx": true
+        },
+        {
+            "id": "linares",
+            "name": "Linares",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.529,
+            "lng": -70.6365,
+            "gx": 0.5515,
+            "gy": 0.6567,
+            "approx": true
+        },
+        {
+            "id": "hospital-padre-hurtado",
+            "name": "Hospital Padre Hurtado",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.5535,
+            "lng": -70.632,
+            "gx": 0.5705,
+            "gy": 0.7489,
+            "approx": true
+        },
+        {
+            "id": "el-observatorio",
+            "name": "El Observatorio",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.564,
+            "lng": -70.63,
+            "gx": 0.579,
+            "gy": 0.7885,
+            "approx": true
+        },
+        {
+            "id": "plaza-la-pintana",
+            "name": "Plaza La Pintana",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.583,
+            "lng": -70.627,
+            "gx": 0.5917,
+            "gy": 0.86,
+            "approx": true
+        },
+        {
+            "id": "la-primavera",
+            "name": "La Primavera",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.595,
+            "lng": -70.625,
+            "gx": 0.6002,
+            "gy": 0.9051,
+            "approx": true
+        },
+        {
+            "id": "eyzaguirre",
+            "name": "Eyzaguirre",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.608,
+            "lng": -70.623,
+            "gx": 0.6086,
+            "gy": 0.9541,
+            "approx": true
+        },
+        {
+            "id": "juanita",
+            "name": "Juanita",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.608,
+            "lng": -70.605,
+            "gx": 0.6848,
+            "gy": 0.9541,
+            "approx": true
+        },
+        {
+            "id": "ejercito-libertador",
+            "name": "Ejército Libertador",
+            "planned": [
+                "L9"
+            ],
+            "lat": -33.6085,
+            "lng": -70.59,
+            "gx": 0.7483,
+            "gy": 0.956,
+            "approx": true
+        }
+    ],
+    "holidays": [
+        {
+            "date": "2026-12-25",
+            "name": "Navidad"
+        },
+        {
+            "date": "2027-01-01",
+            "name": "Año Nuevo"
+        },
+        {
+            "date": "2027-03-26",
+            "name": "Viernes Santo"
+        },
+        {
+            "date": "2027-03-27",
+            "name": "Sábado Santo"
+        },
+        {
+            "date": "2027-05-01",
+            "name": "Día del Trabajo"
+        },
+        {
+            "date": "2027-05-21",
+            "name": "Día de las Glorias Navales"
+        },
+        {
+            "date": "2027-06-21",
+            "name": "Día Nacional de los Pueblos Indígenas"
+        },
+        {
+            "date": "2027-06-28",
+            "name": "San Pedro y San Pablo"
+        },
+        {
+            "date": "2027-07-16",
+            "name": "Virgen del Carmen"
+        },
+        {
+            "date": "2027-08-15",
+            "name": "Asunción de la Virgen"
+        },
+        {
+            "date": "2027-09-17",
+            "name": "Feriado adicional de Fiestas Patrias"
+        },
+        {
+            "date": "2027-09-18",
+            "name": "Independencia Nacional"
+        },
+        {
+            "date": "2027-09-19",
+            "name": "Día de las Glorias del Ejército"
+        },
+        {
+            "date": "2027-10-11",
+            "name": "Encuentro de Dos Mundos"
+        },
+        {
+            "date": "2027-10-31",
+            "name": "Día de las Iglesias Evangélicas y Protestantes"
+        },
+        {
+            "date": "2027-11-01",
+            "name": "Día de Todos los Santos"
+        },
+        {
+            "date": "2027-12-08",
+            "name": "Inmaculada Concepción"
+        },
+        {
+            "date": "2027-12-25",
+            "name": "Navidad"
+        }
+    ],
+    "holidaysCoveredUntil": "2027-12-31",
+    "fares": {
+        "adult": {
+            "PUNTA": 895,
+            "VALLE": 815,
+            "BAJO": 735
+        },
+        "flat": {
+            "ESTUDIANTE_TNE": 260,
+            "ESCOLAR_BASICA": 0,
+            "ADULTO_MAYOR_TAM": 260,
+            "ADULTO_MAYOR_BIP": 390
+        }
+    }
+}

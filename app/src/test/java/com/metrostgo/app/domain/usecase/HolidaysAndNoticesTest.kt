@@ -1,7 +1,8 @@
 package com.metrostgo.app.domain.usecase
 
-import com.metrostgo.app.data.repository.StaticHolidayCalendar
-import com.metrostgo.app.data.repository.StaticMetroNetworkRepository
+import com.metrostgo.app.data.pack.BundledDataProvider
+import com.metrostgo.app.data.repository.PackHolidayCalendar
+import com.metrostgo.app.data.repository.PackMetroNetworkRepository
 import com.metrostgo.app.domain.model.FareBlock
 import com.metrostgo.app.domain.model.FareProfile
 import com.metrostgo.app.domain.model.RouteNotice
@@ -20,9 +21,9 @@ import org.junit.Test
 
 class HolidaysAndNoticesTest {
 
-    private val calendar = StaticHolidayCalendar()
-    private val findRoute = FindRouteUseCase(StaticMetroNetworkRepository(), GetBestCarUseCase(FakeBestCarRepository()), calendar)
-    private val fares = CalculateFareUseCase(calendar)
+    private val calendar = PackHolidayCalendar(BundledDataProvider)
+    private val findRoute = FindRouteUseCase(PackMetroNetworkRepository(BundledDataProvider), GetBestCarUseCase(FakeBestCarRepository()), calendar)
+    private val fares = CalculateFareUseCase(calendar, BundledDataProvider)
 
     private suspend fun route(from: String, to: String, at: LocalDateTime): RouteResult =
         (findRoute(from, to, RouteOptions(), at) as RouteSearchResult.Found).route
