@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -115,11 +116,48 @@ fun MetroMap(
     onFullscreen: (() -> Unit)? = null,
     onStationClick: (Station) -> Unit = {},
 ) {
-    val stationsById = remember(stations) { stations.associateBy { it.id } }
     val linesById = remember(lines) { lines.associateBy { it.id } }
     val textMeasurer = rememberTextMeasurer(cacheSize = LABEL_CACHE_SIZE)
     val density = LocalDensity.current
     val colors = MaterialTheme.colorScheme
+
+    // Todo lo que no depende del zoom ni del arrastre se calcula una vez, no en cada cuadro del gesto.
+    val worldById = remember(stations) { stations.associate { it.id to it.worldPosition() } }
+    val visibleStations = remember(stations, showFutureLines) {
+        stations.filter { it.isOperational || showFutureLines }
+    }
+    val dots = remember(visibleStations, linesById) {
+        visibleStations.map { station ->
+            StationDot(
+                station = station,
+                world = station.worldPosition(),
+                lineColor = station.lines.firstOrNull()?.let { linesById[it] }?.colorArgb?.let(::Color),
+            )
+        }
+    }
+    // Trazados en coordenadas del mundo: se dibujan con una transformación, sin rearmarlos al mover el mapa.
+    val linePaths = remember(lines, worldById, showFutureLines) {
+        lines.filter { it.isOperational || showFutureLines }
+            .sortedBy { if (it.isOperational) 1 else 0 } // futuras primero, para que queden debajo
+            .mapNotNull { line ->
+                worldPath(line.stationIds.mapNotNull(worldById::get))
+                    ?.let { LinePath(it, Color(line.colorArgb), future = !line.isOperational) }
+            }
+    }
+    val highlightPaths = remember(highlight, worldById, linesById) {
+        highlight?.rides.orEmpty().map { ride ->
+            HighlightPath(
+                ride = ride,
+                path = worldPath(ride.stationIds.mapNotNull(worldById::get)),
+                color = linesById[ride.line]?.colorArgb?.let(::Color),
+            )
+        }
+    }
+    val emphasis = remember(highlight) {
+        highlight?.let { h -> h.rides.flatMap { it.stopIds } + h.transferStationIds }.orEmpty().toSet()
+    }
+    val labelStyle = remember(colors.onSurface) { TextStyle(fontSize = 11.sp, color = colors.onSurface) }
+    val boldLabelStyle = remember(labelStyle) { labelStyle.copy(fontWeight = FontWeight.Bold) }
 
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var scale by remember { mutableFloatStateOf(1f) }
@@ -152,7 +190,7 @@ fun MetroMap(
         if (ids.isEmpty()) {
             fitTo(worldBounds)
         } else {
-            val points = ids.mapNotNull { stationsById[it]?.worldPosition() }
+            val points = ids.mapNotNull(worldById::get)
             val margin = 70f
             fitTo(
                 Rect(
@@ -183,17 +221,15 @@ fun MetroMap(
                         MapGestures.TWO_FINGERS -> detectTwoFingerTransformGestures(onTransform)
                     }
                 }
-                .pointerInput(stations, showFutureLines) {
+                .pointerInput(dots) {
                     detectTapGestures(
                         onDoubleTap = { zoomAround(it, 2f) },
                         onTap = { tap ->
-                            val nearest = stations
-                                .filter { it.isOperational || showFutureLines }
-                                .minByOrNull { (it.worldPosition() * scale + offset - tap).getDistance() }
-                            if (nearest != null &&
-                                (nearest.worldPosition() * scale + offset - tap).getDistance() <= hitRadiusPx
-                            ) {
-                                onStationClick(nearest)
+                            // Se compara en el mundo: una sola conversión del toque en vez de una por estación.
+                            val worldTap = (tap - offset) / scale
+                            val nearest = dots.minByOrNull { (it.world - worldTap).getDistanceSquared() }
+                            if (nearest != null && (nearest.world - worldTap).getDistance() * scale <= hitRadiusPx) {
+                                onStationClick(nearest.station)
                             }
                         },
                     )
@@ -216,28 +252,25 @@ fun MetroMap(
 
             val networkAlpha = if (highlight != null) 0.22f else 1f
 
-            // 1) Líneas: primero las futuras (punteadas) para que queden debajo.
-            val ordered = lines.sortedBy { if (it.isOperational) 1 else 0 }
-            for (line in ordered) {
-                if (!line.isOperational && !showFutureLines) continue
-                val points = line.stationIds.mapNotNull { stationsById[it]?.worldPosition()?.screen() }
-                val future = !line.isOperational
-                drawPolyline(
-                    points = points,
-                    color = Color(line.colorArgb).copy(alpha = if (future) 0.6f * networkAlpha else networkAlpha),
-                    width = if (future) lineWidth * 0.7f else lineWidth,
-                    dashed = future,
+            // 1) Líneas (las futuras, punteadas, vienen primero para quedar debajo).
+            for (line in linePaths) {
+                drawWorldPath(
+                    path = line.path,
+                    color = line.color.copy(alpha = if (line.future) 0.6f * networkAlpha else networkAlpha),
+                    width = if (line.future) lineWidth * 0.7f else lineWidth,
+                    dashed = line.future,
+                    zoom = scale,
+                    offset = offset,
                 )
             }
 
             // 2) Estaciones de la red.
             val viewportRect = Rect(Offset.Zero, size).inflate(40f)
-            for (station in stations) {
-                if (!station.isOperational && !showFutureLines) continue
-                val p = station.worldPosition().screen()
+            for (dot in dots) {
+                val station = dot.station
+                val p = dot.world.screen()
                 if (!viewportRect.contains(p)) continue
-                val color = station.lines.firstOrNull()?.let { linesById[it] }?.colorArgb?.let(::Color)
-                    ?: palette.onBackground.copy(alpha = 0.5f)
+                val color = dot.lineColor ?: palette.onBackground.copy(alpha = 0.5f)
                 drawStationDot(
                     center = p,
                     radius = if (station.isTransfer) stationRadius * 1.45f else stationRadius,
@@ -249,12 +282,11 @@ fun MetroMap(
 
             // 3) Ruta resaltada.
             if (highlight != null) {
-                for (ride in highlight.rides) {
-                    val color = linesById[ride.line]?.colorArgb?.let(::Color) ?: palette.selection
-                    val points = ride.stationIds.mapNotNull { stationsById[it]?.worldPosition()?.screen() }
-                    drawPolyline(points, color, lineWidth * 1.9f, dashed = false)
+                for ((ride, path, rideColor) in highlightPaths) {
+                    val color = rideColor ?: palette.selection
+                    path?.let { drawWorldPath(it, color, lineWidth * 1.9f, dashed = false, zoom = scale, offset = offset) }
                     ride.stationIds.forEach { id ->
-                        val p = stationsById[id]?.worldPosition()?.screen() ?: return@forEach
+                        val p = worldById[id]?.screen() ?: return@forEach
                         if (id in ride.stopIds || ride.stopIds.size == ride.stationIds.size) {
                             drawStationDot(p, stationRadius * 1.3f, color, palette.background, 1f)
                         } else {
@@ -264,12 +296,12 @@ fun MetroMap(
                     }
                 }
                 highlight.transferStationIds.forEach { id ->
-                    stationsById[id]?.worldPosition()?.screen()?.let {
+                    worldById[id]?.screen()?.let {
                         drawStationDot(it, stationRadius * 1.9f, palette.onBackground, palette.background, 1f)
                     }
                 }
                 listOf(highlight.originId, highlight.destinationId).forEach { id ->
-                    stationsById[id]?.worldPosition()?.screen()?.let {
+                    worldById[id]?.screen()?.let {
                         drawCircle(palette.selection, radius = stationRadius * 2.2f, center = it)
                         drawCircle(palette.background, radius = stationRadius * 1.0f, center = it)
                     }
@@ -277,26 +309,24 @@ fun MetroMap(
             }
 
             // 4) Estación seleccionada.
-            selectedStationId?.let { stationsById[it] }?.let { station ->
-                val p = station.worldPosition().screen()
+            selectedStationId?.let { worldById[it] }?.let { world ->
+                val p = world.screen()
                 drawCircle(palette.selection, radius = stationRadius * 3f, center = p, style = Stroke(2.5.dp.toPx()))
             }
 
             // 5) Nombres: con zoom suficiente, o los de la ruta y la seleccionada.
-            val labelStyle = TextStyle(fontSize = 11.sp, color = palette.onBackground)
-            val emphasis = highlight?.let { h -> h.rides.flatMap { it.stopIds } + h.transferStationIds }.orEmpty().toSet()
-            for (station in stations) {
-                if (!station.isOperational && !showFutureLines) continue
+            for (dot in dots) {
+                val station = dot.station
                 val important = station.id == selectedStationId || station.id in emphasis
                 val visibleByZoom = zoomOverFit >= LABEL_ZOOM_OVER_FIT && (station.isOperational || zoomOverFit >= LABEL_ZOOM_OVER_FIT * 1.6f)
                 if (!important && !visibleByZoom && !(station.isTransfer && zoomOverFit >= LABEL_ZOOM_OVER_FIT / 1.6f)) continue
-                val p = station.worldPosition().screen()
+                val p = dot.world.screen()
                 if (!viewportRect.contains(p)) continue
                 drawLabel(
                     textMeasurer = textMeasurer,
                     text = station.name,
                     anchor = p + Offset(stationRadius * 2f, 0f),
-                    style = if (important) labelStyle.copy(fontWeight = FontWeight.Bold) else labelStyle,
+                    style = if (important) boldLabelStyle else labelStyle,
                     background = palette.background,
                 )
             }
@@ -359,22 +389,46 @@ private data class MapPalette(
     val selection: Color,
 )
 
-private fun DrawScope.drawPolyline(points: List<Offset>, color: Color, width: Float, dashed: Boolean) {
-    if (points.size < 2) return
-    val path = Path().apply {
+/** Estación ya ubicada en el mundo del mapa, con el color de su primera línea. */
+private class StationDot(val station: Station, val world: Offset, val lineColor: Color?)
+
+/** Trazado de una línea en coordenadas del mundo. */
+private class LinePath(val path: Path, val color: Color, val future: Boolean)
+
+/** Tramo de la ruta resaltada; [path] es null si el tramo tiene menos de dos estaciones ubicadas. */
+private data class HighlightPath(val ride: HighlightedRide, val path: Path?, val color: Color?)
+
+/** Polilínea en coordenadas del mundo, o null si no alcanza a ser un trazo. */
+private fun worldPath(points: List<Offset>): Path? {
+    if (points.size < 2) return null
+    return Path().apply {
         moveTo(points.first().x, points.first().y)
-        points.drop(1).forEach { lineTo(it.x, it.y) }
+        for (i in 1 until points.size) lineTo(points[i].x, points[i].y)
     }
-    drawPath(
-        path = path,
-        color = color,
-        style = Stroke(
-            width = width,
-            cap = StrokeCap.Round,
-            join = StrokeJoin.Round,
-            pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(width * 2.2f, width * 1.6f)) else null,
-        ),
-    )
+}
+
+/**
+ * Dibuja un trazado del mundo con la transformación de la vista. [width] está en píxeles de
+ * pantalla: se divide por [zoom] porque el lienzo escala también el grosor y el punteado. Es
+ * dibujo vectorial, así que sigue nítido con cualquier zoom.
+ */
+private fun DrawScope.drawWorldPath(path: Path, color: Color, width: Float, dashed: Boolean, zoom: Float, offset: Offset) {
+    val worldWidth = width / zoom
+    withTransform({
+        translate(offset.x, offset.y)
+        scale(zoom, zoom, pivot = Offset.Zero)
+    }) {
+        drawPath(
+            path = path,
+            color = color,
+            style = Stroke(
+                width = worldWidth,
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round,
+                pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(worldWidth * 2.2f, worldWidth * 1.6f)) else null,
+            ),
+        )
+    }
 }
 
 private fun DrawScope.drawStationDot(center: Offset, radius: Float, ring: Color, fill: Color, alpha: Float) {

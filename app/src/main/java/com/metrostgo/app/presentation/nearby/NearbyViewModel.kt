@@ -27,7 +27,7 @@ data class NearbyUiState(
     val error: String? = null,
     val lines: List<MetroLine> = emptyList(),
 ) {
-    val linesById: Map<LineId, MetroLine> = lines.associateBy { it.id }
+    val linesById: Map<LineId, MetroLine> by lazy { lines.associateBy { it.id } }
 }
 
 @HiltViewModel

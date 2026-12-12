@@ -29,12 +29,15 @@ import com.metrostgo.app.presentation.navigation.RouteDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDateTime
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class RouteUiState(
     val stations: List<Station> = emptyList(),
@@ -58,8 +61,10 @@ data class RouteUiState(
     /** Versión del horario oficial con que se calculan los tiempos; null si se usa el modelo por distancia. */
     val timetableFeed: String? = null,
 ) {
-    val linesById: Map<LineId, MetroLine> = lines.associateBy { it.id }
-    val stationsById: Map<String, Station> = stations.associateBy { it.id }
+    // Perezosos: el estado se copia en cada cambio (favoritas, alerta, preferencias…) y no hace
+    // falta reconstruir estos índices en una copia que nadie lee.
+    val linesById: Map<LineId, MetroLine> by lazy { lines.associateBy { it.id } }
+    val stationsById: Map<String, Station> by lazy { stations.associateBy { it.id } }
     fun name(id: String): String = stationsById[id]?.name ?: id
 }
 
@@ -79,6 +84,9 @@ class RouteViewModel @Inject constructor(
 
     private val args = savedStateHandle.toRoute<RouteDestination>()
     private val _uiState = MutableStateFlow(RouteUiState())
+
+    /** Cálculo en curso: uno nuevo lo cancela, así un resultado viejo no pisa al último. */
+    private var calculation: Job? = null
     val uiState: StateFlow<RouteUiState> = _uiState.asStateFlow()
 
     init {
@@ -182,11 +190,13 @@ class RouteViewModel @Inject constructor(
         val state = _uiState.value
         val origin = state.origin ?: return
         val destination = state.destination ?: return
-        viewModelScope.launch {
+        calculation?.cancel()
+        calculation = viewModelScope.launch {
             _uiState.update { it.copy(isCalculating = true, message = null) }
             val at = state.departure ?: LocalDateTime.now()
             val options = state.preferences.routeOptions.copy(expressMode = state.expressMode)
-            val result = findRoute(origin.id, destination.id, options, at)
+            // Grafo + A* fuera del hilo principal, para no trabar la UI al cambiar origen o destino.
+            val result = withContext(Dispatchers.Default) { findRoute(origin.id, destination.id, options, at) }
             val fare = calculateFare(state.preferences.fareProfile, at)
             val feed = networkRepository.getTimetable()?.feed
             _uiState.update {
