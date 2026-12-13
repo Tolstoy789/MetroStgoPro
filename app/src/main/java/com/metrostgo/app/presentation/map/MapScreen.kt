@@ -1,5 +1,9 @@
 package com.metrostgo.app.presentation.map
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +32,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,6 +71,23 @@ fun MapScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showSearch by remember { mutableStateOf(false) }
     var viewMode by rememberSaveable { mutableStateOf(MapViewMode.NETWORK) }
+
+    // La vista lineal se lee mejor de lado: gira la pantalla mientras está elegida y la
+    // devuelve a como estaba al volver a Red o salir del mapa.
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(viewMode, activity) {
+        activity?.requestedOrientation = if (viewMode == MapViewMode.LINEAR) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+        onDispose {
+            // Al girar, la actividad se recrea: no soltar la orientación o volvería a girar.
+            if (activity != null && !activity.isChangingConfigurations) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+        }
+    }
 
     MetroScaffold(
         title = "MetroStgo Pro",
@@ -112,7 +135,7 @@ fun MapScreen(
                                 text = "Futuras (trazado aproximado): guiones en construcción (L7, L9), puntos en proyecto (L8)",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+                                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 76.dp, bottom = 12.dp),
                             )
                         }
                     }
@@ -212,4 +235,11 @@ private fun StationSheet(
             OutlinedButton(onClick = onOpenStation, modifier = Modifier.fillMaxWidth()) { Text("Ver ficha de la estación") }
         }
     }
+}
+
+/** Actividad que aloja un contexto de Compose (puede venir envuelto en ContextWrapper). */
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
