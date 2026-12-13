@@ -12,6 +12,7 @@ import com.metrostgo.app.domain.repository.DataUpdateStatus
 import com.metrostgo.app.domain.repository.FavoritesRepository
 import com.metrostgo.app.domain.repository.MetroDataProvider
 import com.metrostgo.app.domain.repository.MetroDataUpdates
+import com.metrostgo.app.domain.repository.OnDeviceAssistant
 import com.metrostgo.app.domain.repository.RouteShortcuts
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,7 +43,18 @@ class SettingsViewModel @Inject constructor(
     dataProvider: MetroDataProvider,
     private val dataUpdates: MetroDataUpdates,
     private val motionInfo: MotionTestInfo,
+    private val assistant: OnDeviceAssistant,
 ) : ViewModel() {
+
+    /** Estado de Gemini Nano en el teléfono (sección "Asistente con IA"). */
+    val assistantStatus = assistant.status
+    val assistantDownloadedBytes = assistant.downloadedBytes
+
+    init {
+        launch { assistant.refreshStatus() }
+    }
+
+    fun downloadAssistantModel() = launch { assistant.download() }
 
     /** false si el teléfono no tiene acelerómetro lineal: la alerta usa solo el reloj. */
     val motionSensorAvailable: Boolean = motionInfo.isSensorAvailable

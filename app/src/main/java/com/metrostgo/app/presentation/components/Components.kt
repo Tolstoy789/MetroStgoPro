@@ -48,8 +48,8 @@ import androidx.compose.ui.unit.sp
 import com.metrostgo.app.domain.model.ExpressType
 import com.metrostgo.app.domain.model.LineId
 import com.metrostgo.app.domain.model.MetroLine
+import com.metrostgo.app.domain.assistant.StationMatcher
 import com.metrostgo.app.domain.model.Station
-import java.text.Normalizer
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -144,7 +144,7 @@ fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composab
     }
 }
 
-/** Diálogo de búsqueda de estación (ignora mayúsculas y tildes). Favoritas primero. */
+/** Diálogo de búsqueda de estación: tolera tildes, errores de tipeo y apodos ("usach"). Favoritas primero. */
 @Composable
 fun StationPickerDialog(
     title: String,
@@ -155,10 +155,16 @@ fun StationPickerDialog(
     onPick: (Station) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
-    val needle = normalizeForSearch(query)
-    val filtered = stations
-        .filter { it.isOperational && (needle.isEmpty() || normalizeForSearch(it.name).contains(needle)) }
-        .sortedWith(compareBy({ it.id !in favoriteIds }, { !normalizeForSearch(it.name).startsWith(needle) }, { it.name }))
+    val operational = remember(stations) { stations.filter { it.isOperational } }
+    val matcher = remember(operational) { StationMatcher(operational) }
+    // Sin texto: favoritas primero y por nombre. Con texto: búsqueda tolerante (tildes, errores, apodos).
+    val filtered = remember(query, operational, favoriteIds) {
+        if (query.isBlank()) {
+            operational.sortedWith(compareBy({ it.id !in favoriteIds }, { it.name }))
+        } else {
+            matcher.search(query).map { it.station }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -202,9 +208,6 @@ fun StationPickerDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cerrar") } },
     )
 }
-
-fun normalizeForSearch(text: String): String =
-    Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 
 private val clpFormat: NumberFormat = NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-CL"))
 
