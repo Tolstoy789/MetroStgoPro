@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -194,6 +195,15 @@ fun MetroMap(
         TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = colors.onSurface)
     }
     val transferLabelStyle = remember(labelStyle) { labelStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+    // Halo: el mismo texto con trazo grueso del color del fondo, dibujado debajo. Va en su propio
+    // estilo porque el color que se pasa a drawText no reemplaza al del estilo en el trazo.
+    val haloStroke = remember(density) { Stroke(width = with(density) { 2.5.dp.toPx() }, join = StrokeJoin.Round) }
+    val labelHaloStyle = remember(labelStyle, colors.surface, haloStroke) {
+        labelStyle.copy(color = colors.surface, drawStyle = haloStroke)
+    }
+    val transferHaloStyle = remember(transferLabelStyle, colors.surface, haloStroke) {
+        transferLabelStyle.copy(color = colors.surface, drawStyle = haloStroke)
+    }
     val labelCache = remember { LabelCache() }
 
     var viewport by remember { mutableStateOf(IntSize.Zero) }
@@ -246,6 +256,7 @@ fun MetroMap(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
+                .clipToBounds()
                 .onSizeChanged { viewport = it }
                 .semantics { contentDescription = "Mapa esquemático del Metro de Santiago" }
                 .pointerInput(gestures) {
@@ -359,9 +370,10 @@ fun MetroMap(
                 emphasis = emphasis,
                 selectedStationId = selectedStationId,
                 measure = { station, bold -> textMeasurer.measure(station.name, if (bold) transferLabelStyle else labelStyle) },
+                measureHalo = { station, bold -> textMeasurer.measure(station.name, if (bold) transferHaloStyle else labelHaloStyle) },
+                styleKey = labelHaloStyle,
                 density = this,
             )
-            val haloStroke = Stroke(width = 3.dp.toPx(), join = StrokeJoin.Round)
             for (label in labels) {
                 val p = label.dot.world.screen()
                 if (!viewportRect.contains(p)) continue
@@ -371,7 +383,7 @@ fun MetroMap(
                     label.side,
                 )
                 val topLeft = Offset(box.left, box.top)
-                drawText(label.layout, color = palette.background, topLeft = topLeft, drawStyle = haloStroke)
+                drawText(label.halo, topLeft = topLeft)
                 drawText(label.layout, topLeft = topLeft)
             }
         }
@@ -520,7 +532,7 @@ private fun badgeCenter(station: Offset, badge: TerminalBadge, stationRadius: Fl
 private data class HighlightPath(val ride: HighlightedRide, val path: Path?, val color: Color?)
 
 /** Nombre ya ubicado: el lado se elige una vez por escalón de zoom. */
-private class PlacedLabel(val dot: StationDot, val layout: TextLayoutResult, val side: LabelSide)
+private class PlacedLabel(val dot: StationDot, val layout: TextLayoutResult, val halo: TextLayoutResult, val side: LabelSide)
 
 /**
  * Guarda la ubicación de los nombres y solo la recalcula cuando cambia el escalón de zoom, la
@@ -538,10 +550,12 @@ private class LabelCache {
         emphasis: Set<String>,
         selectedStationId: String?,
         measure: (Station, Boolean) -> TextLayoutResult,
+        measureHalo: (Station, Boolean) -> TextLayoutResult,
+        styleKey: Any,
         density: Density,
     ): List<PlacedLabel> {
         val step = (ln(scale / baseFitScale) / ln(LABEL_ZOOM_STEP)).roundToInt()
-        val newKey = listOf(step, baseFitScale, dots, badges, emphasis, selectedStationId, density.density, density.fontScale)
+        val newKey = listOf(step, baseFitScale, dots, badges, emphasis, selectedStationId, density.density, density.fontScale, styleKey)
         if (newKey == key) return placed
 
         val zoom = LABEL_ZOOM_STEP.pow(step)
@@ -589,7 +603,7 @@ private class LabelCache {
         }
         val sides = MapLabelPlacer.place(requests, obstacles)
         placed = candidates.mapNotNull { dot ->
-            sides[dot.station.id]?.let { PlacedLabel(dot, layouts.getValue(dot), it) }
+            sides[dot.station.id]?.let { PlacedLabel(dot, layouts.getValue(dot), measureHalo(dot.station, priority(dot) <= 1), it) }
         }
         key = newKey
         return placed
