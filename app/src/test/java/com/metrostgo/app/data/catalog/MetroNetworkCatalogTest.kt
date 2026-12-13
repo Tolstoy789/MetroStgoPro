@@ -10,6 +10,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.atan2
+import kotlin.math.hypot
 
 class MetroNetworkCatalogTest {
 
@@ -126,5 +128,41 @@ class MetroNetworkCatalogTest {
     fun `grilla de Los Heroes cae en el centro`() {
         val cell = stations.getValue("los-heroes").grid.cell
         assertTrue("Celda $cell", cell[0] in 'C'..'E' && cell[1] in '2'..'5')
+    }
+
+    @Test
+    fun `todas las estaciones tienen posicion esquematica`() {
+        val missing = MetroStationsCatalog.stations.filter { it.schematic == null }.map { it.id }
+        assertTrue("Sin posición esquemática: $missing", missing.isEmpty())
+    }
+
+    /** En el mapa esquemático cada tramo de una línea en servicio es horizontal, vertical o diagonal a 45°. */
+    @Test
+    fun `tramos en servicio del mapa esquematico van a 45 o 90 grados`() {
+        // El mapa dibuja x sobre 1000 unidades e y sobre 1350 (ver MetroMap).
+        val crooked = lines.filter { it.isOperational }.flatMap { line ->
+            line.adjacentPairs().filter { (a, b) ->
+                val pa = requireNotNull(stations.getValue(a).schematic)
+                val pb = requireNotNull(stations.getValue(b).schematic)
+                val degrees = Math.toDegrees(atan2(((pb.y - pa.y) * 1350f).toDouble(), ((pb.x - pa.x) * 1000f).toDouble()))
+                val offAxis = ((degrees % 45.0) + 45.0) % 45.0
+                minOf(offAxis, 45.0 - offAxis) > 3.0
+            }.map { (a, b) -> "${line.id.code} $a–$b" }
+        }
+        assertTrue("Tramos torcidos: $crooked", crooked.isEmpty())
+    }
+
+    @Test
+    fun `estaciones no se superponen en el mapa esquematico`() {
+        val all = MetroStationsCatalog.stations
+        val tooClose = all.indices.flatMap { i ->
+            (i + 1 until all.size).mapNotNull { j ->
+                val a = requireNotNull(all[i].schematic)
+                val b = requireNotNull(all[j].schematic)
+                val distance = hypot((a.x - b.x) * 1000f, (a.y - b.y) * 1350f)
+                if (distance < 10f) "${all[i].id}–${all[j].id}" else null
+            }
+        }
+        assertTrue("Muy juntas: $tooClose", tooClose.isEmpty())
     }
 }

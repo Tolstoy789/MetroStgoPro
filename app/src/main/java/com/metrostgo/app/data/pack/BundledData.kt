@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 object BundledData {
     /** Forma aaaammddnn: fecha del cambio y un correlativo del día. */
-    const val VERSION: Long = 2026121202
+    const val VERSION: Long = 2026121301
 
     val dataSet: MetroDataSet by lazy {
         MetroDataSet(

@@ -83,9 +83,14 @@ private const val LABEL_ZOOM_OVER_FIT = 2.4f
 private const val LABEL_ZOOM_STEP = 1.12f
 
 
-/** Posición en el mundo del mapa de una estación (a partir de su [GridPosition] normalizada). */
-private fun Station.worldPosition(): Offset =
-    Offset(WORLD_PADDING + grid.x * WORLD_WIDTH, WORLD_PADDING + grid.y * WORLD_HEIGHT)
+/**
+ * Posición en el mundo del mapa de una estación: la esquemática si [schematic] (y la estación la
+ * tiene), si no la geográfica. Ambas son [GridPosition] normalizadas.
+ */
+private fun Station.worldPosition(schematic: Boolean): Offset {
+    val position = if (schematic) this.schematic ?: grid else grid
+    return Offset(WORLD_PADDING + position.x * WORLD_WIDTH, WORLD_PADDING + position.y * WORLD_HEIGHT)
+}
 
 private val worldBounds = Rect(0f, 0f, WORLD_WIDTH + 2 * WORLD_PADDING, WORLD_HEIGHT + 2 * WORLD_PADDING)
 
@@ -116,7 +121,8 @@ enum class MapGestures {
  * - Líneas con borde (separa los cruces y da contraste en modo oscuro).
  * - Futuras: en construcción con guiones (L7, L9) y en proyecto con puntos (L8).
  * - Nombres con halo, ubicados para no pisarse; primero combinaciones y terminales, el resto al acercar.
- * - Grilla de referencia A1–H8 opcional.
+ * - [schematic]: diagrama esquemático (tramos a 45°/90°) si todas las estaciones lo traen; si no,
+ *   posiciones geográficas. La grilla A1–H8 (opcional) solo se dibuja en la vista geográfica.
  */
 @Composable
 fun MetroMap(
@@ -126,6 +132,7 @@ fun MetroMap(
     highlight: MapRouteHighlight? = null,
     selectedStationId: String? = null,
     showFutureLines: Boolean = true,
+    schematic: Boolean = true,
     showGrid: Boolean = false,
     showZoomControls: Boolean = true,
     gestures: MapGestures = MapGestures.FULL,
@@ -138,18 +145,21 @@ fun MetroMap(
     val colors = MaterialTheme.colorScheme
 
     // Todo lo que no depende del zoom ni del arrastre se calcula una vez, no en cada cuadro del gesto.
-    val worldById = remember(stations) { stations.associate { it.id to it.worldPosition() } }
+    // Un paquete de datos con estaciones sin posición esquemática cae entero a la vista geográfica,
+    // para no mezclar ambas.
+    val useSchematic = remember(stations, schematic) { schematic && stations.all { it.schematic != null } }
+    val worldById = remember(stations, useSchematic) { stations.associate { it.id to it.worldPosition(useSchematic) } }
     val visibleStations = remember(stations, showFutureLines) {
         stations.filter { it.isOperational || showFutureLines }
     }
     val terminalIds = remember(lines) {
         lines.filter { it.isOperational }.flatMap { listOf(it.terminalA, it.terminalB) }.toSet()
     }
-    val dots = remember(visibleStations, linesById, terminalIds) {
+    val dots = remember(visibleStations, linesById, terminalIds, worldById) {
         visibleStations.map { station ->
             StationDot(
                 station = station,
-                world = station.worldPosition(),
+                world = worldById.getValue(station.id),
                 lineColors = station.lines.sortedBy { it.ordinal }.mapNotNull { linesById[it]?.colorArgb?.let(::Color) },
                 plannedColor = station.plannedLines.firstOrNull()?.let { linesById[it] }?.colorArgb?.let(::Color),
                 isTerminal = station.id in terminalIds,
@@ -211,7 +221,7 @@ fun MetroMap(
     }
 
     // Encuadre inicial y cada vez que cambia la ruta resaltada.
-    LaunchedEffect(viewport, highlight) {
+    LaunchedEffect(viewport, highlight, worldById) {
         if (viewport == IntSize.Zero) return@LaunchedEffect
         val ids = highlight?.allStationIds.orEmpty()
         if (ids.isEmpty()) {
@@ -276,7 +286,7 @@ fun MetroMap(
             val stationRadius = metrics.stationRadius
             fun Offset.screen(): Offset = this * scale + offset
 
-            if (showGrid) drawGrid(scale, offset, palette, textMeasurer)
+            if (showGrid && !useSchematic) drawGrid(scale, offset, palette, textMeasurer)
 
             val networkAlpha = if (highlight != null) 0.22f else 1f
 

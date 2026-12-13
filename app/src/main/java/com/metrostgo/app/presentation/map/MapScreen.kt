@@ -78,6 +78,7 @@ fun MapScreen(
                     stations = state.stations,
                     selectedStationId = state.selectedStation?.id,
                     showFutureLines = state.showFutureLines,
+                    schematic = state.schematicMap,
                     onStationClick = { viewModel.selectStation(it.id) },
                     modifier = Modifier.fillMaxSize(),
                 )

@@ -25,6 +25,7 @@ data class MapUiState(
     val stations: List<Station> = emptyList(),
     val selectedStation: Station? = null,
     val showFutureLines: Boolean = true,
+    val schematicMap: Boolean = true,
     val favoriteIds: Set<String> = emptySet(),
 ) {
     val linesById: Map<LineId, MetroLine> by lazy { lines.associateBy { it.id } }
@@ -54,6 +55,7 @@ class MapViewModel @Inject constructor(
             stations = stations,
             selectedStation = stations.firstOrNull { it.id == selected },
             showFutureLines = prefs.showFutureLines,
+            schematicMap = prefs.schematicMap,
             favoriteIds = favorites,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MapUiState())

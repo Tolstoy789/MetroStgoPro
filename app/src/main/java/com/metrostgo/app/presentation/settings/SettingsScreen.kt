@@ -126,6 +126,11 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
 
             SectionCard("Mapa") {
                 SwitchRow("Mostrar líneas futuras (L7, L8, L9)", prefs.showFutureLines, viewModel::setShowFutureLines)
+                SwitchRow("Mapa esquemático (tramos a 45° y 90°)", prefs.schematicMap, viewModel::setSchematicMap)
+                Text(
+                    "Apagado, las estaciones se dibujan en su posición real en la ciudad.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
 
             SectionCard("Datos de la red") {
