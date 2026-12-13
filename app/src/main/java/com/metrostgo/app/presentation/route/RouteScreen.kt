@@ -642,7 +642,7 @@ private fun FullscreenRouteMap(
                     stations = state.stations,
                     highlight = highlight,
                     showFutureLines = false,
-                    showGrid = true,
+                    showGrid = false,
                     showZoomControls = true,
                     gestures = MapGestures.FULL,
                     onStationClick = { onStationClick(it.id) },

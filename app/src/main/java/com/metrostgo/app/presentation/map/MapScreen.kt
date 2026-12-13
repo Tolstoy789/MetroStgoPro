@@ -83,7 +83,7 @@ fun MapScreen(
                 )
                 if (state.showFutureLines) {
                     Text(
-                        text = "Punteadas: L7, L8 y L9 (futuras, trazado aproximado)",
+                        text = "Futuras (trazado aproximado): guiones en construcción (L7, L9), puntos en proyecto (L8)",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
