@@ -112,7 +112,7 @@ fun MapScreen(
                                 text = "Futuras (trazado aproximado): guiones en construcción (L7, L9), puntos en proyecto (L8)",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+                                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 76.dp, bottom = 12.dp),
                             )
                         }
                     }
