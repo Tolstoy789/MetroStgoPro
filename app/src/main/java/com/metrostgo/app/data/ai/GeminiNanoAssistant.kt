@@ -34,6 +34,8 @@ class GeminiNanoAssistant @Inject constructor() : OnDeviceAssistant {
         runCatching { Generation.getClient() }.onFailure { Log.w(TAG, "Prompt API no disponible", it) }.getOrNull()
     }
 
+    override val engineName: String = "Gemini Nano"
+
     private val _status = MutableStateFlow(AssistantStatus.CHECKING)
     override val status: StateFlow<AssistantStatus> = _status.asStateFlow()
 

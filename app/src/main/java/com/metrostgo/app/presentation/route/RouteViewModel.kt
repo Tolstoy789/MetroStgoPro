@@ -235,7 +235,7 @@ class RouteViewModel @Inject constructor(
             }
             result.departureTime?.let { add("salida ${it.format(TIME_FORMAT)}") }
         }
-        val by = if (result.source == InterpretationSource.ON_DEVICE_AI) " (Gemini Nano)" else ""
+        val by = if (result.source == InterpretationSource.ON_DEVICE_AI) " (${result.engineName ?: "IA"})" else ""
         return "Entendí: ${parts.joinToString(" · ")}$by"
     }
 

@@ -3,7 +3,7 @@
 App Android personal para el Metro de Santiago: mapa vectorial, rutas con Ruta Expresa, estación más cercana, ficha de estación, mejor vagón, tarifas, alerta de bajada y preguntas en lenguaje natural con IA en el teléfono. Funciona sin conexión.
 
 ## Stack
-Kotlin 2.5 · Jetpack Compose (Material 3, BOM 2026.12.00) · MVVM + Clean Architecture · Hilt 2.61 · Room 2.8 · DataStore 1.3 · Play Services Location 21.4 · Navigation Compose 2.10 (rutas tipadas) · ML Kit GenAI Prompt API 1.0.0 (Gemini Nano) · AGP 9.5.3 · Gradle 9.6.0 · minSdk 26 · compile/targetSdk 37.
+Kotlin 2.5 · Jetpack Compose (Material 3, BOM 2026.12.00) · MVVM + Clean Architecture · Hilt 2.61 · Room 2.8 · DataStore 1.3 · Play Services Location 21.4 · Navigation Compose 2.10 (rutas tipadas) · ML Kit GenAI Prompt API 1.0.0 (Gemini Nano) · LiteRT-LM 0.20.1 (Gemma propio) · AGP 9.5.3 · Gradle 9.6.0 · minSdk 26 · compile/targetSdk 37.
 
 ## Estructura (`com.metrostgo.app`)
 ```
@@ -27,7 +27,8 @@ data/
   repository/                       Repositorios sobre los datos vigentes (red, feriados, servicios)
   local/                            Room (favoritas, recientes, mejor vagón) + DataStore (preferencias)
   location/                         FusedLocationRepository
-  ai/                               GeminiNanoAssistant (ML Kit/AICore) y TripPrompt (instrucción y lectura del JSON)
+  ai/                               GeminiNanoAssistant (ML Kit/AICore), LiteRtGemmaAssistant (.litertlm propio),
+                                    CombinedAssistant (elige motor) y TripPrompt (instrucción y lectura del JSON)
 tools/gtfs/                         Script (Node, sin dependencias) que resume el GTFS de DTPM en MetroTimetableCatalog
 presentation/
   navigation/                       MetroApp (barra inferior), destinos tipados y LaunchRequest (atajos/widget)
@@ -36,7 +37,7 @@ presentation/
 ```
 
 ## Preguntas con IA en el teléfono
-En Ruta se puede escribir o dictar "¿cómo llego a La Moneda desde Pajaritos sin tanto transbordo?". Gemini Nano (ML Kit GenAI Prompt API, administrado por AICore: no pesa en el APK y funciona sin internet) solo traduce la pregunta a JSON con origen, destino y preferencias; cada nombre se valida contra la red con `StationMatcher`, así que el modelo no puede inventar estaciones, y la ruta la sigue calculando `RouteEngine`. En teléfonos sin Gemini Nano (o si responde algo ilegible) `RuleBasedTripParser` interpreta la pregunta con reglas. El selector de estaciones usa la misma búsqueda tolerante (tildes, errores de tipeo, apodos como "usach" o "plaza italia").
+En Ruta se puede escribir o dictar "¿cómo llego a La Moneda desde Pajaritos sin tanto transbordo?". Gemini Nano (ML Kit GenAI Prompt API, administrado por AICore: no pesa en el APK y funciona sin internet) solo traduce la pregunta a JSON con origen, destino y preferencias; cada nombre se valida contra la red con `StationMatcher`, así que el modelo no puede inventar estaciones, y la ruta la sigue calculando `RouteEngine`. Si Gemini Nano no está, se puede cargar en Ajustes un modelo Gemma propio en formato .litertlm (LiteRT-LM, GPU con respaldo en CPU; la app lo copia a su memoria interna y lo libera tras 3 min sin uso). Sin ninguno de los dos (o si responden algo ilegible) `RuleBasedTripParser` interpreta la pregunta con reglas. El selector de estaciones usa la misma búsqueda tolerante (tildes, errores de tipeo, apodos como "usach" o "plaza italia").
 
 ## Cómo funciona la Ruta Expresa
 El grafo tiene, para L2, L4 y L5 en horario punta, dos capas: trenes Rojos (paran en Rojas y Comunes) y Verdes (Verdes y Comunes). Un tren expreso ahorra, por cada estación que pasa sin detenerse, lo que mide el GTFS (L2 30 s, L4 29 s, L5 27 s). Cambiar de capa solo es posible en una estación Común y cuesta la espera del tren de la otra ruta (un intervalo entero, porque sirve uno de cada dos). Cambiar de línea cuesta la caminata de andén a andén más la espera del próximo tren. Encima de eso, `transferPenaltyMinutes` y `expressTrainChangePenaltyMinutes` son una preferencia (Ajustes: "Preferencia por menos combinaciones") que solo pesa al elegir la ruta y no se suma al tiempo estimado. A* usa como heurística la distancia en línea recta a 120 km/h, más rápido que cualquier tramo del horario (hay un test que lo revisa en todos los pares de estaciones), así que da el mismo resultado que Dijkstra.

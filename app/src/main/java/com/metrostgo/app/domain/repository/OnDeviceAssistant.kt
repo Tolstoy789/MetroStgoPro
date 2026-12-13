@@ -15,6 +15,15 @@ enum class AssistantStatus {
     DOWNLOADABLE,
     DOWNLOADING,
     AVAILABLE,
+    ;
+
+    companion object {
+        /** Dos motores: disponible si cualquiera lo está; si no, manda el estado del [primary] (descargable, etc.). */
+        fun merge(primary: AssistantStatus, secondary: AssistantStatus): AssistantStatus = when {
+            primary == AVAILABLE || secondary == AVAILABLE -> AVAILABLE
+            else -> primary
+        }
+    }
 }
 
 /**
@@ -23,6 +32,9 @@ enum class AssistantStatus {
  */
 interface OnDeviceAssistant {
     val status: StateFlow<AssistantStatus>
+
+    /** Nombre del motor que respondería ahora ("Gemini Nano", "Gemma"); null si no hay. */
+    val engineName: String? get() = null
 
     /** Bytes descargados mientras [status] es [AssistantStatus.DOWNLOADING]. */
     val downloadedBytes: StateFlow<Long>

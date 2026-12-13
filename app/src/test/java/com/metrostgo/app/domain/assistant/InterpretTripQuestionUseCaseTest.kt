@@ -19,6 +19,7 @@ class InterpretTripQuestionUseCaseTest {
     private class FakeAssistant(status: AssistantStatus, private val answer: TripRequest?) : OnDeviceAssistant {
         override val status: StateFlow<AssistantStatus> = MutableStateFlow(status)
         override val downloadedBytes: StateFlow<Long> = MutableStateFlow(0L)
+        override val engineName: String = "Gemma 4 E2B"
         var calls = 0
         var lastNames: List<String> = emptyList()
         override suspend fun refreshStatus() = Unit
@@ -52,6 +53,7 @@ class InterpretTripQuestionUseCaseTest {
         assertEquals(1, assistant.calls)
         assertTrue("La Moneda" in assistant.lastNames)
         assertEquals(InterpretationSource.ON_DEVICE_AI, r.source)
+        assertEquals("Gemma 4 E2B", r.engineName)
         assertEquals("universidad-de-santiago", r.origin?.id)
         assertEquals("tobalaba", r.destination?.id)
         assertTrue(r.fewerTransfers)
