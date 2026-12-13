@@ -206,6 +206,9 @@ internal data class StationJson(
     val lng: Double,
     val gx: Float,
     val gy: Float,
+    /** Posición en el diagrama esquemático (opcional; sin ella el mapa usa gx/gy). */
+    val sx: Float? = null,
+    val sy: Float? = null,
     /** Clasificación de Ruta Expresa por línea: ROJA, VERDE o COMUN. */
     val express: Map<String, String> = emptyMap(),
     val commune: String? = null,
@@ -217,6 +220,7 @@ internal data class StationJson(
         lines = lines.map(::lineId).toSet(),
         geo = GeoPoint(lat, lng),
         grid = GridPosition(gx, gy),
+        schematic = if (sx != null && sy != null) GridPosition(sx, sy) else null,
         plannedLines = planned.map(::lineId).toSet(),
         expressTypes = express.entries.associate { (line, type) -> lineId(line) to enumValue<ExpressType>(type, "tipo de Ruta Expresa") },
         commune = commune,
@@ -233,6 +237,8 @@ internal data class StationJson(
             lng = station.geo.longitude,
             gx = station.grid.x,
             gy = station.grid.y,
+            sx = station.schematic?.x,
+            sy = station.schematic?.y,
             express = station.expressTypes.entries.sortedBy { it.key.ordinal }.associate { (line, type) -> line.code to type.name },
             commune = station.commune,
             approx = station.isLocationApproximate,

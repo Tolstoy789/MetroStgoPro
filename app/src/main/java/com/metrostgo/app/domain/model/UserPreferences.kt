@@ -16,6 +16,8 @@ data class UserPreferences(
     val alertStopsBefore: Int = 1,
     val alertVibrate: Boolean = true,
     val showFutureLines: Boolean = true,
+    /** Mapa esquemático (tramos a 45°/90°) en vez de las posiciones geográficas. */
+    val schematicMap: Boolean = true,
     /** Buscar datos de la red nuevos al abrir la app (a lo más una vez al día). */
     val autoUpdateData: Boolean = true,
     /** Corregir la alerta de bajada con las paradas que detecta el acelerómetro (beta). */

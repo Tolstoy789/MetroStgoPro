@@ -69,6 +69,7 @@ class SettingsViewModel @Inject constructor(
     fun setAlertStopsBefore(stops: Int) = launch { repository.setAlertStopsBefore(stops) }
     fun setAlertVibrate(enabled: Boolean) = launch { repository.setAlertVibrate(enabled) }
     fun setShowFutureLines(show: Boolean) = launch { repository.setShowFutureLines(show) }
+    fun setSchematicMap(enabled: Boolean) = launch { repository.setSchematicMap(enabled) }
     fun setAutoUpdateData(enabled: Boolean) = launch { repository.setAutoUpdateData(enabled) }
     fun checkDataNow() = launch { dataUpdates.checkForUpdate(force = true) }
     fun setDetectStops(enabled: Boolean) = launch { repository.setDetectStops(enabled) }

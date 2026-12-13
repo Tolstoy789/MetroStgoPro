@@ -31,6 +31,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1, LineId.L5),
             geo = GeoPoint(-33.445308, -70.723139),
             grid = GridPosition(0.1847f, 0.3417f),
+            schematic = GridPosition(0.1403f, 0.3809f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -39,6 +40,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.451508, -70.722678),
             grid = GridPosition(0.1867f, 0.3651f),
+            schematic = GridPosition(0.1402f, 0.4030f),
         ),
         Station(
             id = "pajaritos",
@@ -46,6 +48,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.457394, -70.715978),
             grid = GridPosition(0.2150f, 0.3872f),
+            schematic = GridPosition(0.1584f, 0.4165f),
         ),
         Station(
             id = "las-rejas",
@@ -53,6 +56,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.457294, -70.705583),
             grid = GridPosition(0.2590f, 0.3869f),
+            schematic = GridPosition(0.1891f, 0.4163f),
         ),
         Station(
             id = "ecuador",
@@ -60,6 +64,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.4558, -70.699361),
             grid = GridPosition(0.2854f, 0.3812f),
+            schematic = GridPosition(0.2185f, 0.4161f),
         ),
         Station(
             id = "san-alberto-hurtado",
@@ -67,6 +72,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.454153, -70.692169),
             grid = GridPosition(0.3158f, 0.3750f),
+            schematic = GridPosition(0.2468f, 0.4159f),
         ),
         Station(
             id = "universidad-de-santiago",
@@ -74,6 +80,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.452772, -70.686019),
             grid = GridPosition(0.3418f, 0.3698f),
+            schematic = GridPosition(0.2743f, 0.4158f),
         ),
         Station(
             id = "estacion-central",
@@ -81,6 +88,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.450831, -70.679),
             grid = GridPosition(0.3716f, 0.3625f),
+            schematic = GridPosition(0.3011f, 0.4156f),
         ),
         Station(
             id = "union-latinoamericana",
@@ -88,6 +96,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.449603, -70.674278),
             grid = GridPosition(0.3915f, 0.3579f),
+            schematic = GridPosition(0.3271f, 0.4154f),
         ),
         Station(
             id = "republica",
@@ -95,6 +104,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.447764, -70.667569),
             grid = GridPosition(0.4200f, 0.3510f),
+            schematic = GridPosition(0.3566f, 0.3932f),
         ),
         Station(
             id = "los-heroes",
@@ -102,6 +112,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1, LineId.L2),
             geo = GeoPoint(-33.446169, -70.660442),
             grid = GridPosition(0.4501f, 0.3450f),
+            schematic = GridPosition(0.3950f, 0.3932f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
@@ -110,6 +121,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.445028, -70.655667),
             grid = GridPosition(0.4703f, 0.3407f),
+            schematic = GridPosition(0.4335f, 0.3932f),
         ),
         Station(
             id = "universidad-de-chile",
@@ -117,6 +129,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1, LineId.L3),
             geo = GeoPoint(-33.44375, -70.650344),
             grid = GridPosition(0.4929f, 0.3359f),
+            schematic = GridPosition(0.4719f, 0.3932f),
         ),
         Station(
             id = "santa-lucia",
@@ -124,6 +137,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.442611, -70.645111),
             grid = GridPosition(0.5150f, 0.3316f),
+            schematic = GridPosition(0.5102f, 0.3931f),
             plannedLines = setOf(LineId.L9),
         ),
         Station(
@@ -132,6 +146,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.440222, -70.640386),
             grid = GridPosition(0.5350f, 0.3226f),
+            schematic = GridPosition(0.5488f, 0.3932f),
         ),
         Station(
             id = "baquedano",
@@ -139,6 +154,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1, LineId.L5),
             geo = GeoPoint(-33.4374, -70.634892),
             grid = GridPosition(0.5583f, 0.3120f),
+            schematic = GridPosition(0.5872f, 0.3933f),
             plannedLines = setOf(LineId.L7),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
@@ -148,6 +164,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.432656, -70.626086),
             grid = GridPosition(0.5956f, 0.2941f),
+            schematic = GridPosition(0.6256f, 0.3932f),
         ),
         Station(
             id = "manuel-montt",
@@ -155,6 +172,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.428569, -70.619811),
             grid = GridPosition(0.6221f, 0.2787f),
+            schematic = GridPosition(0.6641f, 0.3647f),
         ),
         Station(
             id = "pedro-de-valdivia",
@@ -162,6 +180,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.425419, -70.614483),
             grid = GridPosition(0.6447f, 0.2669f),
+            schematic = GridPosition(0.7024f, 0.3361f),
             plannedLines = setOf(LineId.L7),
         ),
         Station(
@@ -170,6 +189,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1, LineId.L6),
             geo = GeoPoint(-33.421719, -70.609667),
             grid = GridPosition(0.6651f, 0.2530f),
+            schematic = GridPosition(0.7409f, 0.3078f),
             plannedLines = setOf(LineId.L8),
         ),
         Station(
@@ -178,6 +198,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1, LineId.L4),
             geo = GeoPoint(-33.418056, -70.601667),
             grid = GridPosition(0.6989f, 0.2392f),
+            schematic = GridPosition(0.7794f, 0.2793f),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
         Station(
@@ -186,6 +207,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.416539, -70.595422),
             grid = GridPosition(0.7254f, 0.2335f),
+            schematic = GridPosition(0.8063f, 0.2594f),
         ),
         Station(
             id = "alcantara",
@@ -193,6 +215,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.415339, -70.589528),
             grid = GridPosition(0.7503f, 0.2289f),
+            schematic = GridPosition(0.8370f, 0.2594f),
         ),
         Station(
             id = "escuela-militar",
@@ -200,6 +223,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.414267, -70.58465),
             grid = GridPosition(0.7710f, 0.2249f),
+            schematic = GridPosition(0.8678f, 0.2594f),
         ),
         Station(
             id = "manquehue",
@@ -207,6 +231,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.408783, -70.567183),
             grid = GridPosition(0.8449f, 0.2043f),
+            schematic = GridPosition(0.8985f, 0.2594f),
         ),
         Station(
             id = "hernando-de-magallanes",
@@ -214,6 +239,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.408217, -70.556111),
             grid = GridPosition(0.8918f, 0.2021f),
+            schematic = GridPosition(0.9293f, 0.2594f),
         ),
         Station(
             id = "los-dominicos",
@@ -221,6 +247,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L1),
             geo = GeoPoint(-33.407886111, -70.544883333),
             grid = GridPosition(0.9393f, 0.2009f),
+            schematic = GridPosition(0.9600f, 0.2594f),
         ),
         Station(
             id = "vespucio-norte",
@@ -228,6 +255,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.38077, -70.64635),
             grid = GridPosition(0.5098f, 0.0988f),
+            schematic = GridPosition(0.4335f, 0.1085f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
@@ -236,6 +264,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.3909, -70.6425),
             grid = GridPosition(0.5261f, 0.1370f),
+            schematic = GridPosition(0.4335f, 0.1369f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
@@ -244,6 +273,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.397008, -70.642736),
             grid = GridPosition(0.5251f, 0.1599f),
+            schematic = GridPosition(0.4335f, 0.1654f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -252,6 +282,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.4057, -70.6432),
             grid = GridPosition(0.5231f, 0.1927f),
+            schematic = GridPosition(0.4335f, 0.1939f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -260,6 +291,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.414036, -70.643586),
             grid = GridPosition(0.5215f, 0.2240f),
+            schematic = GridPosition(0.4335f, 0.2223f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -268,6 +300,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.422017, -70.644842),
             grid = GridPosition(0.5162f, 0.2541f),
+            schematic = GridPosition(0.4335f, 0.2508f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -276,6 +309,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.429603, -70.647125),
             grid = GridPosition(0.5065f, 0.2826f),
+            schematic = GridPosition(0.4335f, 0.2793f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -284,6 +318,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2, LineId.L3),
             geo = GeoPoint(-33.433092, -70.651828),
             grid = GridPosition(0.4866f, 0.2958f),
+            schematic = GridPosition(0.4335f, 0.3078f),
             plannedLines = setOf(LineId.L7, LineId.L9),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
@@ -293,6 +328,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2, LineId.L5),
             geo = GeoPoint(-33.438153, -70.659914),
             grid = GridPosition(0.4524f, 0.3148f),
+            schematic = GridPosition(0.3950f, 0.3362f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN, LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -301,6 +337,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.452911, -70.658581),
             grid = GridPosition(0.4580f, 0.3704f),
+            schematic = GridPosition(0.3950f, 0.4216f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -309,6 +346,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.461647, -70.656772),
             grid = GridPosition(0.4657f, 0.4032f),
+            schematic = GridPosition(0.3950f, 0.4501f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -317,6 +355,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.469664, -70.656336),
             grid = GridPosition(0.4675f, 0.4334f),
+            schematic = GridPosition(0.4306f, 0.4787f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -325,6 +364,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2, LineId.L6),
             geo = GeoPoint(-33.476579, -70.649289),
             grid = GridPosition(0.4973f, 0.4594f),
+            schematic = GridPosition(0.4656f, 0.5068f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
@@ -333,6 +373,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.4827, -70.6497),
             grid = GridPosition(0.4956f, 0.4825f),
+            schematic = GridPosition(0.4645f, 0.5317f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -341,6 +382,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.4888, -70.6511),
             grid = GridPosition(0.4897f, 0.5054f),
+            schematic = GridPosition(0.4634f, 0.5560f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -349,6 +391,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.4969, -70.653),
             grid = GridPosition(0.4816f, 0.5359f),
+            schematic = GridPosition(0.4623f, 0.5801f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -357,6 +400,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.5024, -70.6546),
             grid = GridPosition(0.4749f, 0.5566f),
+            schematic = GridPosition(0.4612f, 0.6039f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -365,6 +409,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.5095, -70.6566),
             grid = GridPosition(0.4664f, 0.5833f),
+            schematic = GridPosition(0.4601f, 0.6278f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -373,6 +418,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.517333333, -70.658888888),
             grid = GridPosition(0.4567f, 0.6128f),
+            schematic = GridPosition(0.4591f, 0.6521f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
@@ -381,6 +427,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.5265, -70.6616),
             grid = GridPosition(0.4452f, 0.6473f),
+            schematic = GridPosition(0.4581f, 0.6767f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -389,6 +436,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2, LineId.L4A),
             geo = GeoPoint(-33.537378, -70.664397),
             grid = GridPosition(0.4334f, 0.6883f),
+            schematic = GridPosition(0.4571f, 0.7016f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
@@ -397,6 +445,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.546416666, -70.666972222),
             grid = GridPosition(0.4225f, 0.7223f),
+            schematic = GridPosition(0.4568f, 0.7328f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -405,6 +454,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.560416666, -70.670361111),
             grid = GridPosition(0.4081f, 0.7750f),
+            schematic = GridPosition(0.4566f, 0.7643f),
             expressTypes = mapOf(LineId.L2 to ExpressType.VERDE),
         ),
         Station(
@@ -413,6 +463,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.57075, -70.67375),
             grid = GridPosition(0.3938f, 0.8139f),
+            schematic = GridPosition(0.4564f, 0.7957f),
             expressTypes = mapOf(LineId.L2 to ExpressType.ROJA),
         ),
         Station(
@@ -421,6 +472,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L2),
             geo = GeoPoint(-33.582833333, -70.676472222),
             grid = GridPosition(0.3823f, 0.8594f),
+            schematic = GridPosition(0.4563f, 0.8272f),
             expressTypes = mapOf(LineId.L2 to ExpressType.COMUN),
         ),
         Station(
@@ -429,6 +481,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.365888888, -70.728833333),
             grid = GridPosition(0.1606f, 0.0428f),
+            schematic = GridPosition(0.1368f, 0.1321f),
         ),
         Station(
             id = "lo-cruzat",
@@ -436,6 +489,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.366527777, -70.720416666),
             grid = GridPosition(0.1962f, 0.0452f),
+            schematic = GridPosition(0.1784f, 0.1321f),
         ),
         Station(
             id = "ferrocarril",
@@ -443,6 +497,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.365138888, -70.705333333),
             grid = GridPosition(0.2601f, 0.0400f),
+            schematic = GridPosition(0.2195f, 0.1322f),
         ),
         Station(
             id = "los-libertadores",
@@ -450,6 +505,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.36542, -70.69198),
             grid = GridPosition(0.3166f, 0.0411f),
+            schematic = GridPosition(0.2593f, 0.1323f),
         ),
         Station(
             id = "cardenal-caro",
@@ -457,6 +513,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.373111111, -70.686083333),
             grid = GridPosition(0.3416f, 0.0700f),
+            schematic = GridPosition(0.2920f, 0.1567f),
         ),
         Station(
             id = "vivaceta",
@@ -464,6 +521,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.38525, -70.679333333),
             grid = GridPosition(0.3701f, 0.1157f),
+            schematic = GridPosition(0.3257f, 0.1819f),
         ),
         Station(
             id = "conchali",
@@ -471,6 +529,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.397388888, -70.669638888),
             grid = GridPosition(0.4112f, 0.1614f),
+            schematic = GridPosition(0.3603f, 0.2077f),
         ),
         Station(
             id = "plaza-chacabuco",
@@ -478,6 +537,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.406361111, -70.661055555),
             grid = GridPosition(0.4475f, 0.1952f),
+            schematic = GridPosition(0.3952f, 0.2339f),
         ),
         Station(
             id = "hospitales",
@@ -485,6 +545,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.417916666, -70.655972222),
             grid = GridPosition(0.4690f, 0.2386f),
+            schematic = GridPosition(0.3950f, 0.2793f),
         ),
         Station(
             id = "plaza-de-armas",
@@ -492,6 +553,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3, LineId.L5),
             geo = GeoPoint(-33.43741, -70.6513),
             grid = GridPosition(0.4888f, 0.3120f),
+            schematic = GridPosition(0.4719f, 0.3362f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -500,6 +562,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.451694444, -70.650833333),
             grid = GridPosition(0.4908f, 0.3658f),
+            schematic = GridPosition(0.4719f, 0.4359f),
         ),
         Station(
             id = "matta",
@@ -507,6 +570,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.457916666, -70.643),
             grid = GridPosition(0.5240f, 0.3892f),
+            schematic = GridPosition(0.4722f, 0.4786f),
             plannedLines = setOf(LineId.L9),
         ),
         Station(
@@ -515,6 +579,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3, LineId.L5),
             geo = GeoPoint(-33.452406, -70.628989),
             grid = GridPosition(0.5833f, 0.3685f),
+            schematic = GridPosition(0.5872f, 0.4786f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -523,6 +588,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.453416666, -70.614),
             grid = GridPosition(0.6467f, 0.3723f),
+            schematic = GridPosition(0.6256f, 0.4501f),
         ),
         Station(
             id = "nunoa",
@@ -530,6 +596,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3, LineId.L6),
             geo = GeoPoint(-33.454166666, -70.604972222),
             grid = GridPosition(0.6849f, 0.3751f),
+            schematic = GridPosition(0.7409f, 0.4501f),
         ),
         Station(
             id = "chile-espana",
@@ -537,6 +604,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.455277777, -70.5975),
             grid = GridPosition(0.7166f, 0.3793f),
+            schematic = GridPosition(0.7794f, 0.4501f),
             plannedLines = setOf(LineId.L8),
         ),
         Station(
@@ -545,6 +613,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.454527777, -70.580083333),
             grid = GridPosition(0.7903f, 0.3764f),
+            schematic = GridPosition(0.8178f, 0.4501f),
         ),
         Station(
             id = "plaza-egana",
@@ -552,6 +621,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3, LineId.L4),
             geo = GeoPoint(-33.453411, -70.570753),
             grid = GridPosition(0.8298f, 0.3722f),
+            schematic = GridPosition(0.8562f, 0.4501f),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
         Station(
@@ -560,6 +630,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L3),
             geo = GeoPoint(-33.452416666, -70.557916666),
             grid = GridPosition(0.8842f, 0.3685f),
+            schematic = GridPosition(0.8947f, 0.4501f),
         ),
         Station(
             id = "cristobal-colon",
@@ -567,6 +638,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.426353, -70.5911),
             grid = GridPosition(0.7437f, 0.2704f),
+            schematic = GridPosition(0.8178f, 0.3078f),
             expressTypes = mapOf(LineId.L4 to ExpressType.VERDE),
         ),
         Station(
@@ -575,6 +647,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.431811, -70.584764),
             grid = GridPosition(0.7705f, 0.2909f),
+            schematic = GridPosition(0.8562f, 0.3362f),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
         Station(
@@ -583,6 +656,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.439136, -70.573111),
             grid = GridPosition(0.8198f, 0.3185f),
+            schematic = GridPosition(0.8562f, 0.3647f),
             expressTypes = mapOf(LineId.L4 to ExpressType.ROJA),
         ),
         Station(
@@ -591,6 +665,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.445886, -70.572028),
             grid = GridPosition(0.8244f, 0.3439f),
+            schematic = GridPosition(0.8562f, 0.4074f),
             expressTypes = mapOf(LineId.L4 to ExpressType.VERDE),
         ),
         Station(
@@ -599,6 +674,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.462372, -70.57375),
             grid = GridPosition(0.8171f, 0.4060f),
+            schematic = GridPosition(0.8562f, 0.4786f),
             expressTypes = mapOf(LineId.L4 to ExpressType.ROJA),
         ),
         Station(
@@ -607,6 +683,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.46915833, -70.57648056),
             grid = GridPosition(0.8056f, 0.4315f),
+            schematic = GridPosition(0.8562f, 0.5070f),
             expressTypes = mapOf(LineId.L4 to ExpressType.VERDE),
         ),
         Station(
@@ -615,6 +692,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.479927, -70.578672),
             grid = GridPosition(0.7963f, 0.4720f),
+            schematic = GridPosition(0.8562f, 0.5355f),
             expressTypes = mapOf(LineId.L4 to ExpressType.ROJA),
         ),
         Station(
@@ -623,6 +701,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.487922, -70.580333),
             grid = GridPosition(0.7893f, 0.5021f),
+            schematic = GridPosition(0.8562f, 0.5640f),
             expressTypes = mapOf(LineId.L4 to ExpressType.VERDE),
         ),
         Station(
@@ -631,6 +710,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.49885, -70.586336),
             grid = GridPosition(0.7638f, 0.5433f),
+            schematic = GridPosition(0.8178f, 0.5925f),
             expressTypes = mapOf(LineId.L4 to ExpressType.ROJA),
         ),
         Station(
@@ -639,6 +719,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.509258, -70.590072),
             grid = GridPosition(0.7480f, 0.5824f),
+            schematic = GridPosition(0.7794f, 0.6209f),
             plannedLines = setOf(LineId.L8),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
@@ -648,6 +729,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4, LineId.L4A),
             geo = GeoPoint(-33.519675, -70.596167),
             grid = GridPosition(0.7222f, 0.6216f),
+            schematic = GridPosition(0.6846f, 0.6214f),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
         Station(
@@ -656,6 +738,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4, LineId.L5),
             geo = GeoPoint(-33.526514, -70.596764),
             grid = GridPosition(0.7197f, 0.6474f),
+            schematic = GridPosition(0.6841f, 0.6682f),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN, LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -664,6 +747,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.536278, -70.592675),
             grid = GridPosition(0.7370f, 0.6841f),
+            schematic = GridPosition(0.6842f, 0.6927f),
             expressTypes = mapOf(LineId.L4 to ExpressType.VERDE),
         ),
         Station(
@@ -672,6 +756,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.545986, -70.588281),
             grid = GridPosition(0.7556f, 0.7207f),
+            schematic = GridPosition(0.6842f, 0.7172f),
             expressTypes = mapOf(LineId.L4 to ExpressType.ROJA),
         ),
         Station(
@@ -680,6 +765,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.553597, -70.586558),
             grid = GridPosition(0.7629f, 0.7493f),
+            schematic = GridPosition(0.6842f, 0.7414f),
             expressTypes = mapOf(LineId.L4 to ExpressType.VERDE),
         ),
         Station(
@@ -688,6 +774,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.561389, -70.585278),
             grid = GridPosition(0.7683f, 0.7786f),
+            schematic = GridPosition(0.6842f, 0.7657f),
             expressTypes = mapOf(LineId.L4 to ExpressType.ROJA),
         ),
         Station(
@@ -696,6 +783,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.569444, -70.583889),
             grid = GridPosition(0.7742f, 0.8090f),
+            schematic = GridPosition(0.6842f, 0.7902f),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
         Station(
@@ -704,6 +792,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.576944, -70.582222),
             grid = GridPosition(0.7813f, 0.8372f),
+            schematic = GridPosition(0.6842f, 0.8150f),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
         Station(
@@ -712,6 +801,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.589717, -70.579872),
             grid = GridPosition(0.7912f, 0.8853f),
+            schematic = GridPosition(0.6841f, 0.8405f),
             expressTypes = mapOf(LineId.L4 to ExpressType.VERDE),
         ),
         Station(
@@ -720,6 +810,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.601575, -70.57745),
             grid = GridPosition(0.8015f, 0.9299f),
+            schematic = GridPosition(0.6840f, 0.8661f),
             expressTypes = mapOf(LineId.L4 to ExpressType.ROJA),
         ),
         Station(
@@ -728,6 +819,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4),
             geo = GeoPoint(-33.609574, -70.5759),
             grid = GridPosition(0.8080f, 0.9600f),
+            schematic = GridPosition(0.6838f, 0.8915f),
             plannedLines = setOf(LineId.L9),
             expressTypes = mapOf(LineId.L4 to ExpressType.COMUN),
         ),
@@ -737,6 +829,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4A),
             geo = GeoPoint(-33.531192, -70.605603),
             grid = GridPosition(0.6823f, 0.6650f),
+            schematic = GridPosition(0.6305f, 0.6615f),
         ),
         Station(
             id = "la-granja",
@@ -744,6 +837,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4A),
             geo = GeoPoint(-33.54111111, -70.61611111),
             grid = GridPosition(0.6378f, 0.7023f),
+            schematic = GridPosition(0.5769f, 0.7012f),
         ),
         Station(
             id = "santa-rosa",
@@ -751,6 +845,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4A),
             geo = GeoPoint(-33.54239167, -70.63419722),
             grid = GridPosition(0.5612f, 0.7071f),
+            schematic = GridPosition(0.5070f, 0.7014f),
             plannedLines = setOf(LineId.L9),
         ),
         Station(
@@ -759,6 +854,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L4A),
             geo = GeoPoint(-33.54116944, -70.64327222),
             grid = GridPosition(0.5228f, 0.7025f),
+            schematic = GridPosition(0.4820f, 0.7015f),
         ),
         Station(
             id = "plaza-de-maipu",
@@ -766,6 +862,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.50993, -70.75732),
             grid = GridPosition(0.0400f, 0.5850f),
+            schematic = GridPosition(0.0400f, 0.5913f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -774,6 +871,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.496975, -70.757092),
             grid = GridPosition(0.0410f, 0.5362f),
+            schematic = GridPosition(0.0400f, 0.5591f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -782,6 +880,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.489992, -70.752956),
             grid = GridPosition(0.0585f, 0.5099f),
+            schematic = GridPosition(0.0400f, 0.5268f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -790,6 +889,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.482242, -70.745439),
             grid = GridPosition(0.0903f, 0.4808f),
+            schematic = GridPosition(0.0698f, 0.5047f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -798,6 +898,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.4752, -70.74),
             grid = GridPosition(0.1133f, 0.4542f),
+            schematic = GridPosition(0.0996f, 0.4825f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -806,6 +907,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.4624, -70.7379),
             grid = GridPosition(0.1222f, 0.4061f),
+            schematic = GridPosition(0.0996f, 0.4484f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -814,6 +916,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.45291111, -70.73941111),
             grid = GridPosition(0.1158f, 0.3704f),
+            schematic = GridPosition(0.0995f, 0.4146f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -822,6 +925,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.44494167, -70.74105278),
             grid = GridPosition(0.1089f, 0.3404f),
+            schematic = GridPosition(0.0995f, 0.3809f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -830,6 +934,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.443161, -70.716828),
             grid = GridPosition(0.2114f, 0.3337f),
+            schematic = GridPosition(0.1698f, 0.3593f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -838,6 +943,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.441119, -70.706828),
             grid = GridPosition(0.2538f, 0.3260f),
+            schematic = GridPosition(0.2206f, 0.3594f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -846,6 +952,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.438267, -70.690953),
             grid = GridPosition(0.3210f, 0.3152f),
+            schematic = GridPosition(0.2724f, 0.3595f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -854,6 +961,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.440394, -70.680311),
             grid = GridPosition(0.3660f, 0.3232f),
+            schematic = GridPosition(0.3248f, 0.3596f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -862,6 +970,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.439075, -70.668639),
             grid = GridPosition(0.4154f, 0.3183f),
+            schematic = GridPosition(0.3566f, 0.3362f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -870,6 +979,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.436578, -70.644411),
             grid = GridPosition(0.5180f, 0.3089f),
+            schematic = GridPosition(0.5103f, 0.3362f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -878,6 +988,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.442772, -70.6315),
             grid = GridPosition(0.5726f, 0.3322f),
+            schematic = GridPosition(0.5872f, 0.4216f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -886,6 +997,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.447075, -70.63045),
             grid = GridPosition(0.5771f, 0.3484f),
+            schematic = GridPosition(0.5872f, 0.4501f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -894,6 +1006,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5, LineId.L6),
             geo = GeoPoint(-33.4673461, -70.6247406),
             grid = GridPosition(0.6013f, 0.4247f),
+            schematic = GridPosition(0.5872f, 0.5070f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -902,6 +1015,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.477622, -70.622292),
             grid = GridPosition(0.6116f, 0.4634f),
+            schematic = GridPosition(0.5878f, 0.5257f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -910,6 +1024,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.486539, -70.619131),
             grid = GridPosition(0.6250f, 0.4969f),
+            schematic = GridPosition(0.5883f, 0.5444f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -918,6 +1033,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.491892, -70.617528),
             grid = GridPosition(0.6318f, 0.5171f),
+            schematic = GridPosition(0.5889f, 0.5631f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -926,6 +1042,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.499222, -70.615972),
             grid = GridPosition(0.6384f, 0.5447f),
+            schematic = GridPosition(0.5894f, 0.5818f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -934,6 +1051,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.508053, -70.612369),
             grid = GridPosition(0.6536f, 0.5779f),
+            schematic = GridPosition(0.5899f, 0.6004f),
             expressTypes = mapOf(LineId.L5 to ExpressType.ROJA),
         ),
         Station(
@@ -942,6 +1060,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.513417, -70.605925),
             grid = GridPosition(0.6809f, 0.5981f),
+            schematic = GridPosition(0.6222f, 0.6236f),
             expressTypes = mapOf(LineId.L5 to ExpressType.VERDE),
         ),
         Station(
@@ -950,6 +1069,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L5),
             geo = GeoPoint(-33.520475, -70.599394),
             grid = GridPosition(0.7086f, 0.6247f),
+            schematic = GridPosition(0.6535f, 0.6461f),
             expressTypes = mapOf(LineId.L5 to ExpressType.COMUN),
         ),
         Station(
@@ -958,6 +1078,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L6),
             geo = GeoPoint(-33.4834216, -70.6955488),
             grid = GridPosition(0.3015f, 0.4852f),
+            schematic = GridPosition(0.3202f, 0.5069f),
         ),
         Station(
             id = "lo-valledor",
@@ -965,6 +1086,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L6),
             geo = GeoPoint(-33.478389, -70.6808986),
             grid = GridPosition(0.3635f, 0.4662f),
+            schematic = GridPosition(0.3664f, 0.5069f),
         ),
         Station(
             id = "presidente-pedro-aguirre-cerda",
@@ -972,6 +1094,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L6),
             geo = GeoPoint(-33.4786705, -70.6647887),
             grid = GridPosition(0.4317f, 0.4673f),
+            schematic = GridPosition(0.4153f, 0.5069f),
         ),
         Station(
             id = "bio-bio",
@@ -979,6 +1102,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L6),
             geo = GeoPoint(-33.4764689, -70.6421708),
             grid = GridPosition(0.5275f, 0.4590f),
+            schematic = GridPosition(0.4972f, 0.5080f),
             plannedLines = setOf(LineId.L9),
         ),
         Station(
@@ -987,6 +1111,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L6),
             geo = GeoPoint(-33.4623662, -70.6062098),
             grid = GridPosition(0.6797f, 0.4059f),
+            schematic = GridPosition(0.7409f, 0.5070f),
         ),
         Station(
             id = "ines-de-suarez",
@@ -994,6 +1119,7 @@ internal object MetroStationsCatalog {
             lines = setOf(LineId.L6),
             geo = GeoPoint(-33.4387209, -70.607319),
             grid = GridPosition(0.6750f, 0.3169f),
+            schematic = GridPosition(0.7409f, 0.3789f),
         ),
         Station(
             id = "brasil",
@@ -1001,6 +1127,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4035, -70.73),
             grid = GridPosition(0.1557f, 0.1844f),
+            schematic = GridPosition(0.1277f, 0.2083f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1010,6 +1137,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.408, -70.724),
             grid = GridPosition(0.1811f, 0.2013f),
+            schematic = GridPosition(0.1568f, 0.2298f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1019,6 +1147,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.417, -70.728),
             grid = GridPosition(0.1641f, 0.2352f),
+            schematic = GridPosition(0.1568f, 0.2591f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1028,6 +1157,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.425, -70.729),
             grid = GridPosition(0.1599f, 0.2653f),
+            schematic = GridPosition(0.1568f, 0.2873f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1037,6 +1167,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.428, -70.72),
             grid = GridPosition(0.1980f, 0.2766f),
+            schematic = GridPosition(0.1854f, 0.3083f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1046,6 +1177,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.43, -70.702),
             grid = GridPosition(0.2742f, 0.2841f),
+            schematic = GridPosition(0.2328f, 0.3083f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1055,6 +1187,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.431, -70.693),
             grid = GridPosition(0.3123f, 0.2879f),
+            schematic = GridPosition(0.2808f, 0.3082f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1064,6 +1197,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.433, -70.68),
             grid = GridPosition(0.3673f, 0.2954f),
+            schematic = GridPosition(0.3303f, 0.3081f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1073,6 +1207,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4335, -70.669),
             grid = GridPosition(0.4139f, 0.2973f),
+            schematic = GridPosition(0.3811f, 0.3079f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1082,6 +1217,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4135, -70.601),
             grid = GridPosition(0.7018f, 0.2220f),
+            schematic = GridPosition(0.7024f, 0.2943f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1091,6 +1227,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.404, -70.596),
             grid = GridPosition(0.7229f, 0.1863f),
+            schematic = GridPosition(0.7024f, 0.2549f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1100,6 +1237,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.399, -70.586),
             grid = GridPosition(0.7653f, 0.1674f),
+            schematic = GridPosition(0.7376f, 0.2288f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1109,6 +1247,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.403, -70.5755),
             grid = GridPosition(0.8097f, 0.1825f),
+            schematic = GridPosition(0.7661f, 0.2498f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1118,6 +1257,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.396, -70.565),
             grid = GridPosition(0.8542f, 0.1562f),
+            schematic = GridPosition(0.7994f, 0.2251f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1127,6 +1267,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.391, -70.552),
             grid = GridPosition(0.9092f, 0.1373f),
+            schematic = GridPosition(0.8317f, 0.2011f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1136,6 +1277,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.387, -70.54),
             grid = GridPosition(0.9600f, 0.1223f),
+            schematic = GridPosition(0.8752f, 0.2011f),
             plannedLines = setOf(LineId.L7),
             isLocationApproximate = true,
         ),
@@ -1145,6 +1287,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.43, -70.607),
             grid = GridPosition(0.6764f, 0.2841f),
+            schematic = GridPosition(0.7061f, 0.3086f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1154,6 +1297,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.444, -70.6005),
             grid = GridPosition(0.7039f, 0.3368f),
+            schematic = GridPosition(0.7062f, 0.3952f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1163,6 +1307,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4655, -70.5985),
             grid = GridPosition(0.7123f, 0.4177f),
+            schematic = GridPosition(0.7414f, 0.4782f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1172,6 +1317,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4765, -70.599),
             grid = GridPosition(0.7102f, 0.4591f),
+            schematic = GridPosition(0.7413f, 0.5158f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1181,6 +1327,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4885, -70.5985),
             grid = GridPosition(0.7123f, 0.5043f),
+            schematic = GridPosition(0.7413f, 0.5541f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1190,6 +1337,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.499, -70.5975),
             grid = GridPosition(0.7166f, 0.5438f),
+            schematic = GridPosition(0.7413f, 0.5927f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1199,6 +1347,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.518, -70.58),
             grid = GridPosition(0.7907f, 0.6153f),
+            schematic = GridPosition(0.7470f, 0.6449f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1208,6 +1357,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.5335, -70.577),
             grid = GridPosition(0.8034f, 0.6737f),
+            schematic = GridPosition(0.7470f, 0.6792f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1217,6 +1367,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.544, -70.5745),
             grid = GridPosition(0.8139f, 0.7132f),
+            schematic = GridPosition(0.7470f, 0.7132f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1226,6 +1377,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.56, -70.564),
             grid = GridPosition(0.8584f, 0.7734f),
+            schematic = GridPosition(0.7785f, 0.7366f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1235,6 +1387,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.569, -70.556),
             grid = GridPosition(0.8923f, 0.8073f),
+            schematic = GridPosition(0.8093f, 0.7594f),
             plannedLines = setOf(LineId.L8),
             isLocationApproximate = true,
         ),
@@ -1244,6 +1397,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4685, -70.642),
             grid = GridPosition(0.5282f, 0.4290f),
+            schematic = GridPosition(0.4946f, 0.4912f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1253,6 +1407,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4855, -70.6415),
             grid = GridPosition(0.5303f, 0.4930f),
+            schematic = GridPosition(0.4988f, 0.5408f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1262,6 +1417,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.4945, -70.641),
             grid = GridPosition(0.5324f, 0.5269f),
+            schematic = GridPosition(0.5005f, 0.5732f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1271,6 +1427,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.503, -70.64),
             grid = GridPosition(0.5367f, 0.5589f),
+            schematic = GridPosition(0.5021f, 0.6054f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1280,6 +1437,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.516, -70.6385),
             grid = GridPosition(0.5430f, 0.6078f),
+            schematic = GridPosition(0.5037f, 0.6377f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1289,6 +1447,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.529, -70.6365),
             grid = GridPosition(0.5515f, 0.6567f),
+            schematic = GridPosition(0.5054f, 0.6699f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1298,6 +1457,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.5535, -70.632),
             grid = GridPosition(0.5705f, 0.7489f),
+            schematic = GridPosition(0.5075f, 0.7400f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1307,6 +1467,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.564, -70.63),
             grid = GridPosition(0.5790f, 0.7885f),
+            schematic = GridPosition(0.5080f, 0.7781f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1316,6 +1477,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.583, -70.627),
             grid = GridPosition(0.5917f, 0.8600f),
+            schematic = GridPosition(0.5084f, 0.8163f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1325,6 +1487,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.595, -70.625),
             grid = GridPosition(0.6002f, 0.9051f),
+            schematic = GridPosition(0.5088f, 0.8539f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1334,6 +1497,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.608, -70.623),
             grid = GridPosition(0.6086f, 0.9541f),
+            schematic = GridPosition(0.5091f, 0.8913f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1343,6 +1507,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.608, -70.605),
             grid = GridPosition(0.6848f, 0.9541f),
+            schematic = GridPosition(0.5710f, 0.8913f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),
@@ -1352,6 +1517,7 @@ internal object MetroStationsCatalog {
             lines = emptySet(),
             geo = GeoPoint(-33.6085, -70.59),
             grid = GridPosition(0.7483f, 0.9560f),
+            schematic = GridPosition(0.6291f, 0.8914f),
             plannedLines = setOf(LineId.L9),
             isLocationApproximate = true,
         ),

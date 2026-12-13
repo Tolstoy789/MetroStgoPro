@@ -23,11 +23,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +44,15 @@ import com.metrostgo.app.presentation.components.LineBadge
 import com.metrostgo.app.presentation.components.MetroScaffold
 import com.metrostgo.app.presentation.components.StationPickerDialog
 
+/** Cómo se muestra la red en la pestaña Mapa. */
+enum class MapViewMode(val label: String) {
+    /** Mapa de la red completa (esquemático o geográfico). */
+    NETWORK("Red"),
+
+    /** Una franja por línea, como el diagrama de los trenes. */
+    LINEAR("Lineal"),
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
@@ -51,6 +64,7 @@ fun MapScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showSearch by remember { mutableStateOf(false) }
+    var viewMode by rememberSaveable { mutableStateOf(MapViewMode.NETWORK) }
 
     MetroScaffold(
         title = "MetroStgo Pro",
@@ -69,24 +83,47 @@ fun MapScreen(
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            if (state.isLoading) {
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
-            } else {
-                MetroMap(
-                    lines = state.lines,
-                    stations = state.stations,
-                    selectedStationId = state.selectedStation?.id,
-                    showFutureLines = state.showFutureLines,
-                    onStationClick = { viewModel.selectStation(it.id) },
-                    modifier = Modifier.fillMaxSize(),
-                )
-                if (state.showFutureLines) {
-                    Text(
-                        text = "Punteadas: L7, L8 y L9 (futuras, trazado aproximado)",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                MapViewMode.entries.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = viewMode == mode,
+                        onClick = { viewMode = mode },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = MapViewMode.entries.size),
+                    ) { Text(mode.label) }
+                }
+            }
+            Box(Modifier.fillMaxSize()) {
+                if (state.isLoading) {
+                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                } else when (viewMode) {
+                    MapViewMode.NETWORK -> {
+                        MetroMap(
+                            lines = state.lines,
+                            stations = state.stations,
+                            selectedStationId = state.selectedStation?.id,
+                            showFutureLines = state.showFutureLines,
+                            schematic = state.schematicMap,
+                            onStationClick = { viewModel.selectStation(it.id) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        if (state.showFutureLines) {
+                            Text(
+                                text = "Futuras (trazado aproximado): guiones en construcción (L7, L9), puntos en proyecto (L8)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+                            )
+                        }
+                    }
+                    MapViewMode.LINEAR -> LinearLinesView(
+                        lines = state.lines,
+                        stations = state.stations,
+                        intermodalIds = state.intermodalIds,
+                        selectedStationId = state.selectedStation?.id,
+                        showFutureLines = state.showFutureLines,
+                        onStationClick = { viewModel.selectStation(it.id) },
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
