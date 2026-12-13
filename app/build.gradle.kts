@@ -119,6 +119,9 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.accompanist.permissions)
 
+    // IA local (Gemini Nano en el teléfono, sin internet)
+    implementation(libs.mlkit.genai.prompt)
+
     // Kotlin
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)

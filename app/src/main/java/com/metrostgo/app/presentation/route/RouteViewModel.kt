@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.metrostgo.app.domain.assistant.InterpretationSource
+import com.metrostgo.app.domain.assistant.TripInterpretation
 import com.metrostgo.app.domain.model.AlertReadiness
 import com.metrostgo.app.domain.model.CarPosition
 import com.metrostgo.app.domain.model.ExpressMode
@@ -17,6 +19,9 @@ import com.metrostgo.app.domain.model.RouteSegment
 import com.metrostgo.app.domain.model.Station
 import com.metrostgo.app.domain.model.UserPreferences
 import com.metrostgo.app.domain.repository.AlightingAlertScheduler
+import com.metrostgo.app.domain.repository.AssistantStatus
+import com.metrostgo.app.domain.repository.LocationRepository
+import com.metrostgo.app.domain.repository.OnDeviceAssistant
 import com.metrostgo.app.domain.repository.BestCarRepository
 import com.metrostgo.app.domain.repository.FavoritesRepository
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
@@ -24,10 +29,13 @@ import com.metrostgo.app.domain.repository.RouteShortcuts
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import com.metrostgo.app.domain.usecase.BuildAlightingAlertPlanUseCase
 import com.metrostgo.app.domain.usecase.CalculateFareUseCase
+import com.metrostgo.app.domain.usecase.FindNearestStationsUseCase
 import com.metrostgo.app.domain.usecase.FindRouteUseCase
+import com.metrostgo.app.domain.usecase.InterpretTripQuestionUseCase
 import com.metrostgo.app.presentation.navigation.RouteDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -60,6 +68,12 @@ data class RouteUiState(
     val preferences: UserPreferences = UserPreferences(),
     /** Versión del horario oficial con que se calculan los tiempos; null si se usa el modelo por distancia. */
     val timetableFeed: String? = null,
+    /** La última pregunta pidió menos combinaciones: sube la penalización solo para esta consulta. */
+    val fewerTransfers: Boolean = false,
+    val isInterpreting: Boolean = false,
+    /** Qué entendió la app de la última pregunta. */
+    val assistantAnswer: String? = null,
+    val assistantStatus: AssistantStatus = AssistantStatus.CHECKING,
 ) {
     // Perezosos: el estado se copia en cada cambio (favoritas, alerta, preferencias…) y no hace
     // falta reconstruir estos índices en una copia que nadie lee.
@@ -80,6 +94,10 @@ class RouteViewModel @Inject constructor(
     private val buildAlertPlan: BuildAlightingAlertPlanUseCase,
     private val alertScheduler: AlightingAlertScheduler,
     private val routeShortcuts: RouteShortcuts,
+    private val interpretQuestion: InterpretTripQuestionUseCase,
+    private val assistant: OnDeviceAssistant,
+    private val locationRepository: LocationRepository,
+    private val findNearest: FindNearestStationsUseCase,
 ) : ViewModel() {
 
     private val args = savedStateHandle.toRoute<RouteDestination>()
@@ -114,6 +132,10 @@ class RouteViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs -> _uiState.update { it.copy(preferences = prefs) } }
         }
+        viewModelScope.launch {
+            assistant.status.collect { status -> _uiState.update { it.copy(assistantStatus = status) } }
+        }
+        viewModelScope.launch { assistant.refreshStatus() }
         viewModelScope.launch {
             alertScheduler.isActive.collect { active -> _uiState.update { it.copy(alertActive = active) } }
         }
@@ -150,6 +172,71 @@ class RouteViewModel @Inject constructor(
     fun setExpressMode(mode: ExpressMode) {
         _uiState.update { it.copy(expressMode = mode) }
         recalculate()
+    }
+
+    /**
+     * Pregunta libre ("¿cómo llego a La Moneda desde Pajaritos sin tanto transbordo?"): la IA local
+     * (o las reglas de la app) la traduce a estaciones y preferencias, y el motor de rutas calcula.
+     */
+    fun ask(question: String) {
+        if (question.isBlank() || _uiState.value.isInterpreting) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isInterpreting = true, assistantAnswer = null) }
+            val result = interpretQuestion(question)
+            val nearest = if (result.origin == null && result.fromCurrentLocation) nearestStation() else null
+            val departure = result.departureTime?.let { time ->
+                val now = LocalDateTime.now()
+                val today = now.toLocalDate().atTime(time)
+                if (today.isBefore(now.minusMinutes(PAST_TIME_GRACE_MINUTES))) today.plusDays(1) else today
+            }
+            _uiState.update { state ->
+                state.copy(
+                    isInterpreting = false,
+                    origin = result.origin ?: nearest ?: state.origin,
+                    destination = result.destination ?: state.destination,
+                    expressMode = result.expressMode ?: state.expressMode,
+                    departure = departure ?: state.departure,
+                    fewerTransfers = result.fewerTransfers,
+                    assistantAnswer = describe(result, nearest),
+                )
+            }
+            recalculate()
+        }
+    }
+
+    /** Vuelve a la preferencia de combinaciones de Ajustes. */
+    fun clearFewerTransfers() {
+        _uiState.update { it.copy(fewerTransfers = false) }
+        recalculate()
+    }
+
+    private suspend fun nearestStation(): Station? =
+        runCatching { locationRepository.currentLocation() }.getOrNull()
+            ?.let { findNearest(it, limit = 1).firstOrNull()?.station }
+
+    private fun describe(result: TripInterpretation, nearest: Station?): String {
+        if (!result.understoodSomething) {
+            return "No reconocí estaciones en la pregunta. Prueba con algo como \"de Pajaritos a La Moneda\"."
+        }
+        val parts = buildList {
+            val from = result.origin?.name ?: nearest?.let { "${it.name} (la más cercana)" }
+            val to = result.destination?.name
+            when {
+                from != null && to != null -> add("$from → $to")
+                to != null -> add("hacia $to")
+                from != null -> add("desde $from")
+            }
+            if (result.fromCurrentLocation && nearest == null) add("no pude ver tu ubicación: elige el origen")
+            if (result.fewerTransfers) add("con menos combinaciones")
+            when (result.expressMode) {
+                ExpressMode.ALWAYS -> add("con Ruta Expresa")
+                ExpressMode.NEVER -> add("sin Ruta Expresa")
+                else -> Unit
+            }
+            result.departureTime?.let { add("salida ${it.format(TIME_FORMAT)}") }
+        }
+        val by = if (result.source == InterpretationSource.ON_DEVICE_AI) " (Gemini Nano)" else ""
+        return "Entendí: ${parts.joinToString(" · ")}$by"
     }
 
     fun saveBestCar(ride: RouteSegment.Ride, position: CarPosition) {
@@ -194,7 +281,11 @@ class RouteViewModel @Inject constructor(
         calculation = viewModelScope.launch {
             _uiState.update { it.copy(isCalculating = true, message = null) }
             val at = state.departure ?: LocalDateTime.now()
-            val options = state.preferences.routeOptions.copy(expressMode = state.expressMode)
+            val base = state.preferences.routeOptions
+            val options = base.copy(
+                expressMode = state.expressMode,
+                transferPenaltyMinutes = if (state.fewerTransfers) maxOf(base.transferPenaltyMinutes, FEWER_TRANSFERS_PENALTY) else base.transferPenaltyMinutes,
+            )
             // Grafo + A* fuera del hilo principal, para no trabar la UI al cambiar origen o destino.
             val result = withContext(Dispatchers.Default) { findRoute(origin.id, destination.id, options, at) }
             val fare = calculateFare(state.preferences.fareProfile, at)
@@ -213,5 +304,15 @@ class RouteViewModel @Inject constructor(
                 routeShortcuts.publish(origin, destination)
             }
         }
+    }
+
+    private companion object {
+        /** Minutos por combinación cuando la pregunta pide combinar menos (el máximo de Ajustes es 15). */
+        const val FEWER_TRANSFERS_PENALTY = 10.0
+
+        /** Una hora pedida que ya pasó hace más de esto se entiende como mañana. */
+        const val PAST_TIME_GRACE_MINUTES = 5L
+
+        val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     }
 }

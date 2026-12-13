@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrostgo.app.domain.model.ExpressMode
+import com.metrostgo.app.domain.repository.AssistantStatus
 import com.metrostgo.app.domain.model.ThemeMode
 import com.metrostgo.app.domain.repository.DataUpdateResult
 import com.metrostgo.app.presentation.components.MetroScaffold
@@ -45,6 +46,8 @@ import kotlin.math.roundToInt
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
     val dataInfo by viewModel.dataInfo.collectAsStateWithLifecycle()
+    val assistantStatus by viewModel.assistantStatus.collectAsStateWithLifecycle()
+    val assistantBytes by viewModel.assistantDownloadedBytes.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     MetroScaffold(
@@ -129,6 +132,30 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 SwitchRow("Mapa esquemático (tramos a 45° y 90°)", prefs.schematicMap, viewModel::setSchematicMap)
                 Text(
                     "Apagado, las estaciones se dibujan en su posición real en la ciudad.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+
+            SectionCard("Asistente con IA (en el teléfono)") {
+                Text(
+                    when (assistantStatus) {
+                        AssistantStatus.CHECKING -> "Revisando si este teléfono tiene Gemini Nano…"
+                        AssistantStatus.AVAILABLE -> "Gemini Nano listo: entiende tus preguntas sin internet."
+                        AssistantStatus.DOWNLOADABLE -> "Este teléfono puede usar Gemini Nano. El sistema lo baja una sola vez y lo comparte entre apps."
+                        AssistantStatus.DOWNLOADING ->
+                            if (assistantBytes > 0) "Bajando Gemini Nano… ${assistantBytes / 1_000_000} MB" else "Bajando Gemini Nano…"
+                        AssistantStatus.UNAVAILABLE -> "Gemini Nano no está disponible en este teléfono: la app entiende las preguntas con sus propias reglas."
+                    },
+                )
+                when (assistantStatus) {
+                    AssistantStatus.DOWNLOADABLE ->
+                        OutlinedButton(onClick = viewModel::downloadAssistantModel) { Text("Descargar Gemini Nano") }
+                    AssistantStatus.DOWNLOADING -> CircularProgressIndicator(Modifier.size(24.dp))
+                    else -> Unit
+                }
+                Text(
+                    "Escribe o dicta en Ruta cosas como \"¿cómo llego a La Moneda desde Pajaritos sin tanto transbordo?\". " +
+                        "La IA solo traduce la pregunta a estaciones de la red; la ruta la calcula la app.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

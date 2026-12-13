@@ -143,6 +143,16 @@ fun RouteScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
+                AskRouteCard(
+                    status = state.assistantStatus,
+                    isInterpreting = state.isInterpreting,
+                    answer = state.assistantAnswer,
+                    fewerTransfers = state.fewerTransfers,
+                    onAsk = viewModel::ask,
+                    onClearFewerTransfers = viewModel::clearFewerTransfers,
+                )
+            }
+            item {
                 StationSelectors(
                     origin = state.origin,
                     destination = state.destination,
