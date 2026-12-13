@@ -67,6 +67,10 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        jniLibs { pickFirsts.add("**/liblitertlm_jni.so") }
+    }
 }
 
 room {
@@ -121,6 +125,7 @@ dependencies {
 
     // IA local (Gemini Nano en el teléfono, sin internet)
     implementation(libs.mlkit.genai.prompt)
+    implementation(libs.litertlm.android)
 
     // Kotlin
     implementation(libs.kotlinx.coroutines.android)

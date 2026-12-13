@@ -12,7 +12,10 @@ import com.metrostgo.app.domain.repository.DataUpdateStatus
 import com.metrostgo.app.domain.repository.FavoritesRepository
 import com.metrostgo.app.domain.repository.MetroDataProvider
 import com.metrostgo.app.domain.repository.MetroDataUpdates
+import com.metrostgo.app.di.AssistantModule
+import com.metrostgo.app.domain.repository.LocalModelStore
 import com.metrostgo.app.domain.repository.OnDeviceAssistant
+import javax.inject.Named
 import com.metrostgo.app.domain.repository.RouteShortcuts
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,18 +46,25 @@ class SettingsViewModel @Inject constructor(
     dataProvider: MetroDataProvider,
     private val dataUpdates: MetroDataUpdates,
     private val motionInfo: MotionTestInfo,
-    private val assistant: OnDeviceAssistant,
+    @Named(AssistantModule.GEMINI_NANO) private val assistant: OnDeviceAssistant,
+    private val localModel: LocalModelStore,
 ) : ViewModel() {
 
     /** Estado de Gemini Nano en el teléfono (sección "Asistente con IA"). */
     val assistantStatus = assistant.status
     val assistantDownloadedBytes = assistant.downloadedBytes
 
+    /** Modelo Gemma (.litertlm) cargado por el usuario. */
+    val localModelState = localModel.state
+    val localModelSupported: Boolean = localModel.isSupported
+
     init {
         launch { assistant.refreshStatus() }
     }
 
     fun downloadAssistantModel() = launch { assistant.download() }
+    fun importLocalModel(uri: String) = localModel.import(uri)
+    fun deleteLocalModel() = launch { localModel.delete() }
 
     /** false si el teléfono no tiene acelerómetro lineal: la alerta usa solo el reloj. */
     val motionSensorAvailable: Boolean = motionInfo.isSensorAvailable

@@ -1,5 +1,7 @@
 package com.metrostgo.app.presentation.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +15,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrostgo.app.domain.model.ExpressMode
 import com.metrostgo.app.domain.repository.AssistantStatus
+import com.metrostgo.app.domain.repository.LocalModelState
 import com.metrostgo.app.domain.model.ThemeMode
 import com.metrostgo.app.domain.repository.DataUpdateResult
 import com.metrostgo.app.presentation.components.MetroScaffold
@@ -48,6 +54,10 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     val dataInfo by viewModel.dataInfo.collectAsStateWithLifecycle()
     val assistantStatus by viewModel.assistantStatus.collectAsStateWithLifecycle()
     val assistantBytes by viewModel.assistantDownloadedBytes.collectAsStateWithLifecycle()
+    val localModel by viewModel.localModelState.collectAsStateWithLifecycle()
+    val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { viewModel.importLocalModel(it.toString()) }
+    }
     val context = LocalContext.current
 
     MetroScaffold(
@@ -137,21 +147,69 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             }
 
             SectionCard("Asistente con IA (en el teléfono)") {
+                Text("Gemini Nano (del sistema)", style = MaterialTheme.typography.titleSmall)
                 Text(
                     when (assistantStatus) {
                         AssistantStatus.CHECKING -> "Revisando si este teléfono tiene Gemini Nano…"
-                        AssistantStatus.AVAILABLE -> "Gemini Nano listo: entiende tus preguntas sin internet."
-                        AssistantStatus.DOWNLOADABLE -> "Este teléfono puede usar Gemini Nano. El sistema lo baja una sola vez y lo comparte entre apps."
+                        AssistantStatus.AVAILABLE -> "Listo: entiende tus preguntas sin internet."
+                        AssistantStatus.DOWNLOADABLE -> "Este teléfono puede usarlo. El sistema lo baja una sola vez y lo comparte entre apps."
                         AssistantStatus.DOWNLOADING ->
                             if (assistantBytes > 0) "Bajando Gemini Nano… ${assistantBytes / 1_000_000} MB" else "Bajando Gemini Nano…"
-                        AssistantStatus.UNAVAILABLE -> "Gemini Nano no está disponible en este teléfono: la app entiende las preguntas con sus propias reglas."
+                        AssistantStatus.UNAVAILABLE -> "No disponible en este teléfono. Puedes cargar un modelo Gemma abajo."
                     },
+                    style = MaterialTheme.typography.bodyMedium,
                 )
                 when (assistantStatus) {
                     AssistantStatus.DOWNLOADABLE ->
                         OutlinedButton(onClick = viewModel::downloadAssistantModel) { Text("Descargar Gemini Nano") }
                     AssistantStatus.DOWNLOADING -> CircularProgressIndicator(Modifier.size(24.dp))
                     else -> Unit
+                }
+
+                HorizontalDivider()
+                Text("Modelo Gemma propio (.litertlm)", style = MaterialTheme.typography.titleSmall)
+                if (!viewModel.localModelSupported) {
+                    Text("Necesita Android 12 o superior.", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    when (val model = localModel) {
+                        LocalModelState.None -> Text("Sin modelo cargado.", style = MaterialTheme.typography.bodyMedium)
+                        is LocalModelState.Importing -> {
+                            val copied = model.copiedBytes / 1_000_000
+                            Text(
+                                if (model.totalBytes > 0) "Copiando modelo… $copied de ${model.totalBytes / 1_000_000} MB" else "Copiando modelo… $copied MB",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            if (model.totalBytes > 0) {
+                                LinearProgressIndicator(
+                                    progress = { (model.copiedBytes.toFloat() / model.totalBytes).coerceIn(0f, 1f) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            } else {
+                                LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
+                        }
+                        is LocalModelState.Ready -> Text(
+                            "${model.fileName} (${model.sizeBytes / 1_000_000} MB). " +
+                                if (model.loaded) "Cargado en memoria." else "Se carga al hacer la primera pregunta (unos segundos).",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        is LocalModelState.Failed -> Text(model.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { pickModel.launch(arrayOf("*/*")) },
+                            enabled = localModel !is LocalModelState.Importing,
+                        ) { Text(if (localModel is LocalModelState.Ready) "Cambiar modelo" else "Cargar archivo .litertlm") }
+                        if (localModel is LocalModelState.Ready || localModel is LocalModelState.Failed) {
+                            TextButton(onClick = viewModel::deleteLocalModel) { Text("Quitar") }
+                        }
+                    }
+                    Text(
+                        "Baja un modelo Gemma en formato .litertlm (por ejemplo gemma-4-E2B-it, unos 2,6 GB, desde " +
+                            "huggingface.co/litert-community) y elígelo aquí. La app lo copia a su memoria interna: después " +
+                            "puedes borrar el archivo original. Si Gemini Nano está disponible, se usa primero.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 Text(
                     "Escribe o dicta en Ruta cosas como \"¿cómo llego a La Moneda desde Pajaritos sin tanto transbordo?\". " +

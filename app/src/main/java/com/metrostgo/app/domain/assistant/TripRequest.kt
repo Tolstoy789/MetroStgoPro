@@ -21,7 +21,7 @@ data class TripRequest(
 
 /** Quién interpretó la pregunta. */
 enum class InterpretationSource(val label: String) {
-    ON_DEVICE_AI("Gemini Nano en el teléfono"),
+    ON_DEVICE_AI("IA en el teléfono"),
     RULES("reglas de la app"),
 }
 
@@ -35,6 +35,8 @@ data class TripInterpretation(
     val expressMode: ExpressMode? = null,
     val departureTime: LocalTime? = null,
     val source: InterpretationSource = InterpretationSource.RULES,
+    /** Motor de IA que interpretó ("Gemini Nano", "Gemma"), si fue la IA. */
+    val engineName: String? = null,
 ) {
     val understoodSomething: Boolean
         get() = origin != null || destination != null || fromCurrentLocation || fewerTransfers ||

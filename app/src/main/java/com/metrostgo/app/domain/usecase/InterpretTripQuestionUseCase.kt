@@ -34,6 +34,7 @@ class InterpretTripQuestionUseCase @Inject constructor(
         if (assistant.status.value == AssistantStatus.CHECKING) assistant.refreshStatus()
         if (assistant.status.value != AssistantStatus.AVAILABLE) return rules
         val names = stations.map { it.name }.distinct().sorted()
+        val engineName = assistant.engineName
         val ai = assistant.interpret(question, names) ?: return rules
 
         val aiOrigin = ai.originText?.let(matcher::best)
@@ -48,6 +49,7 @@ class InterpretTripQuestionUseCase @Inject constructor(
             expressMode = ai.expressMode ?: rules.expressMode,
             departureTime = ai.departureTime ?: rules.departureTime,
             source = InterpretationSource.ON_DEVICE_AI,
+            engineName = engineName,
         )
     }
 
