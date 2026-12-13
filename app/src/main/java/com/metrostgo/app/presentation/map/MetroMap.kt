@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
@@ -121,7 +122,7 @@ enum class MapGestures {
  * - Combinaciones con arcos del color de cada línea; distintivo de línea en cada terminal.
  * - Líneas con borde (separa los cruces y da contraste en modo oscuro).
  * - Futuras: en construcción con guiones (L7, L9) y en proyecto con puntos (L8).
- * - Nombres con halo, ubicados para no pisarse; primero combinaciones y terminales, el resto al acercar.
+ * - Nombres sobre un fondo suave, ubicados para no pisarse; primero combinaciones y terminales, el resto al acercar.
  * - [schematic]: diagrama esquemático (tramos a 45°/90°) si todas las estaciones lo traen; si no,
  *   posiciones geográficas. La grilla A1–H8 (opcional) solo se dibuja en la vista geográfica.
  */
@@ -195,15 +196,6 @@ fun MetroMap(
         TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, color = colors.onSurface)
     }
     val transferLabelStyle = remember(labelStyle) { labelStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold) }
-    // Halo: el mismo texto con trazo grueso del color del fondo, dibujado debajo. Va en su propio
-    // estilo porque el color que se pasa a drawText no reemplaza al del estilo en el trazo.
-    val haloStroke = remember(density) { Stroke(width = with(density) { 2.5.dp.toPx() }, join = StrokeJoin.Round) }
-    val labelHaloStyle = remember(labelStyle, colors.surface, haloStroke) {
-        labelStyle.copy(color = colors.surface, drawStyle = haloStroke)
-    }
-    val transferHaloStyle = remember(transferLabelStyle, colors.surface, haloStroke) {
-        transferLabelStyle.copy(color = colors.surface, drawStyle = haloStroke)
-    }
     val labelCache = remember { LabelCache() }
 
     var viewport by remember { mutableStateOf(IntSize.Zero) }
@@ -361,7 +353,7 @@ fun MetroMap(
                 drawCircle(palette.selection, radius = stationRadius * 3f, center = p, style = Stroke(2.5.dp.toPx()))
             }
 
-            // 6) Nombres con halo. La ubicación se recalcula solo al cambiar de escalón de zoom.
+            // 6) Nombres sobre un fondo del color del mapa. La ubicación se recalcula solo al cambiar de escalón de zoom.
             val labels = labelCache.placementFor(
                 scale = scale,
                 baseFitScale = baseFitScale,
@@ -370,8 +362,7 @@ fun MetroMap(
                 emphasis = emphasis,
                 selectedStationId = selectedStationId,
                 measure = { station, bold -> textMeasurer.measure(station.name, if (bold) transferLabelStyle else labelStyle) },
-                measureHalo = { station, bold -> textMeasurer.measure(station.name, if (bold) transferHaloStyle else labelHaloStyle) },
-                styleKey = labelHaloStyle,
+                styleKey = labelStyle,
                 density = this,
             )
             for (label in labels) {
@@ -383,8 +374,17 @@ fun MetroMap(
                     label.side,
                 )
                 val topLeft = Offset(box.left, box.top)
-                drawText(label.halo, topLeft = topLeft)
-                drawText(label.layout, topLeft = topLeft)
+                // Fondo redondeado y translúcido en vez de un contorno de las letras: el trazo de texto
+                // (drawStyle = Stroke) en Android deja la pintura en modo trazo y el nombre queda ilegible.
+                val padX = 3.dp.toPx()
+                val padY = 1.dp.toPx()
+                drawRoundRect(
+                    color = palette.background.copy(alpha = 0.82f),
+                    topLeft = topLeft - Offset(padX, padY),
+                    size = Size(label.layout.size.width + padX * 2, label.layout.size.height + padY * 2),
+                    cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                )
+                drawText(label.layout, topLeft = topLeft, drawStyle = Fill)
             }
         }
 
@@ -532,7 +532,7 @@ private fun badgeCenter(station: Offset, badge: TerminalBadge, stationRadius: Fl
 private data class HighlightPath(val ride: HighlightedRide, val path: Path?, val color: Color?)
 
 /** Nombre ya ubicado: el lado se elige una vez por escalón de zoom. */
-private class PlacedLabel(val dot: StationDot, val layout: TextLayoutResult, val halo: TextLayoutResult, val side: LabelSide)
+private class PlacedLabel(val dot: StationDot, val layout: TextLayoutResult, val side: LabelSide)
 
 /**
  * Guarda la ubicación de los nombres y solo la recalcula cuando cambia el escalón de zoom, la
@@ -550,7 +550,6 @@ private class LabelCache {
         emphasis: Set<String>,
         selectedStationId: String?,
         measure: (Station, Boolean) -> TextLayoutResult,
-        measureHalo: (Station, Boolean) -> TextLayoutResult,
         styleKey: Any,
         density: Density,
     ): List<PlacedLabel> {
@@ -603,7 +602,7 @@ private class LabelCache {
         }
         val sides = MapLabelPlacer.place(requests, obstacles)
         placed = candidates.mapNotNull { dot ->
-            sides[dot.station.id]?.let { PlacedLabel(dot, layouts.getValue(dot), measureHalo(dot.station, priority(dot) <= 1), it) }
+            sides[dot.station.id]?.let { PlacedLabel(dot, layouts.getValue(dot), it) }
         }
         key = newKey
         return placed
