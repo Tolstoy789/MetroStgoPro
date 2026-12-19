@@ -9,7 +9,9 @@ import com.metrostgo.app.domain.model.RouteOptions
 import com.metrostgo.app.domain.model.RouteResult
 import com.metrostgo.app.domain.model.RouteSearchResult
 import com.metrostgo.app.domain.model.RouteSegment
+import com.metrostgo.app.domain.model.Station
 import com.metrostgo.app.domain.model.Timetable
+import com.metrostgo.app.domain.model.TransferReason
 import com.metrostgo.app.domain.repository.HolidayCalendar
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
 import com.metrostgo.app.domain.routing.ExpressSchedule
@@ -19,6 +21,7 @@ import com.metrostgo.app.domain.routing.OperatingHours
 import com.metrostgo.app.domain.routing.RouteEngine
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlin.math.floor
@@ -39,23 +42,56 @@ class FindRouteUseCase @Inject constructor(
 ) {
     private val engine = RouteEngine()
 
+    /**
+     * Con [withAlternatives] también busca hasta [MAX_ALTERNATIVES] rutas distintas: con menos
+     * combinaciones y combinando en otras estaciones. Solo se ofrecen las que no tardan mucho más
+     * que la recomendada (ver [isReasonableAlternative]).
+     */
     suspend operator fun invoke(
         originId: String,
         destinationId: String,
         options: RouteOptions = RouteOptions(),
         at: LocalDateTime = LocalDateTime.now(),
+        withAlternatives: Boolean = false,
     ): RouteSearchResult {
         // Feriados y horarios se leen en cada búsqueda: pueden llegar con un paquete de datos nuevo.
-        val holidays = holidayCalendar.holidays
-        val timetable = networkRepository.getTimetable()
-        val lines = networkRepository.getLines()
+        val context = SearchContext(
+            holidays = holidayCalendar.holidays,
+            timetable = networkRepository.getTimetable(),
+            lines = networkRepository.getLines(),
+            stations = networkRepository.getStations(),
+        )
+        val result = search(context, originId, destinationId, options, at, avoidTransferAt = emptySet())
+        if (result !is RouteSearchResult.Found || !withAlternatives) return result
+        return result.copy(alternatives = alternatives(context, result.route, options, at))
+    }
+
+    private data class SearchContext(
+        val holidays: Set<LocalDate>,
+        val timetable: Timetable?,
+        val lines: List<MetroLine>,
+        val stations: List<Station>,
+    )
+
+    private suspend fun search(
+        context: SearchContext,
+        originId: String,
+        destinationId: String,
+        options: RouteOptions,
+        at: LocalDateTime,
+        avoidTransferAt: Set<String>,
+    ): RouteSearchResult {
+        val holidays = context.holidays
+        val timetable = context.timetable
+        val lines = context.lines
         val expressActive = ExpressSchedule(holidays).isExpressActive(options.expressMode, at)
         val graph = MetroGraph.build(
             lines = lines,
-            stations = networkRepository.getStations(),
+            stations = context.stations,
             options = options,
             expressActive = expressActive,
             costs = NetworkCosts.at(timetable, at, holidays),
+            avoidTransferAt = avoidTransferAt,
         )
         val result = engine.findRoute(graph, originId, destinationId, at)
         if (result !is RouteSearchResult.Found) return result
@@ -80,6 +116,50 @@ class FindRouteUseCase @Inject constructor(
         }
         return RouteSearchResult.Found(route.copy(notices = notices))
     }
+
+    /**
+     * Rutas alternativas a [best]: una que pesa más cada combinación (menos cambios) y otras que
+     * evitan combinar donde combinan las rutas ya encontradas. Sin repetir recorridos.
+     */
+    private suspend fun alternatives(
+        context: SearchContext,
+        best: RouteResult,
+        options: RouteOptions,
+        at: LocalDateTime,
+    ): List<RouteResult> {
+        val found = mutableListOf(best)
+        val seen = mutableSetOf(best.signature())
+        suspend fun tryAdd(searchOptions: RouteOptions, avoid: Set<String>) {
+            if (found.size > MAX_ALTERNATIVES) return
+            val result = search(context, best.originId, best.destinationId, searchOptions, at, avoid)
+            val route = (result as? RouteSearchResult.Found)?.route ?: return
+            if (isReasonableAlternative(best, route) && seen.add(route.signature())) found += route
+        }
+
+        if (best.lineChanges > 0) {
+            tryAdd(options.copy(transferPenaltyMinutes = maxOf(options.transferPenaltyMinutes, FEWER_TRANSFERS_PENALTY)), emptySet())
+        }
+        // Evita las estaciones de combinación de cada ruta encontrada, una a una y luego las de
+        // todas las rutas encontradas a la vez, para pasar por combinaciones que aún no salieron.
+        var index = 0
+        while (index < found.size && found.size <= MAX_ALTERNATIVES) {
+            found[index].lineChangeStations().forEach { tryAdd(options, setOf(it)) }
+            val all = found.flatMap { it.lineChangeStations() }.toSet()
+            if (all.size > 1) tryAdd(options, all)
+            index++
+        }
+        return found.drop(1)
+    }
+
+    /** Recorrido de una ruta: líneas, estaciones de subida y bajada. */
+    private fun RouteResult.signature(): List<String> = rides.map { "${it.line}:${it.fromStationId}>${it.toStationId}" }
+
+    private fun RouteResult.lineChangeStations(): List<String> =
+        transfers.filter { it.reason == TransferReason.LINE_CHANGE }.map { it.stationId }.distinct()
+
+    /** Una alternativa vale si no tarda más de [MAX_EXTRA_MINUTES] (o la mitad de la recomendada, si es más). */
+    private fun isReasonableAlternative(best: RouteResult, candidate: RouteResult): Boolean =
+        candidate.totalMinutes - best.totalMinutes <= maxOf(MAX_EXTRA_MINUTES, best.totalMinutes * MAX_EXTRA_RATIO)
 
     /**
      * Avisos con el horario oficial: se compara la hora en que se llega al andén de cada viaje con
@@ -173,6 +253,18 @@ class FindRouteUseCase @Inject constructor(
     }
 
     companion object {
+        /** Alternativas que se buscan como máximo, además de la ruta recomendada. */
+        const val MAX_ALTERNATIVES = 3
+
+        /** Minutos que una alternativa puede tardar de más, como mínimo. */
+        const val MAX_EXTRA_MINUTES = 12.0
+
+        /** Fracción de la ruta recomendada que una alternativa puede tardar de más. */
+        const val MAX_EXTRA_RATIO = 0.5
+
+        /** Minutos por combinación al buscar la alternativa con menos cambios. */
+        const val FEWER_TRANSFERS_PENALTY = 10.0
+
         /** Ventana antes del cierre en que se advierte por las combinaciones (sin horario oficial). */
         const val CLOSING_MARGIN_MINUTES = 30L
 

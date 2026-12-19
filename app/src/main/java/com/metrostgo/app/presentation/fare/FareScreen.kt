@@ -54,7 +54,10 @@ fun FareScreen(viewModel: FareViewModel = hiltViewModel()) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             state.quote?.let { quote ->
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                ) {
                     Column(Modifier.fillMaxWidth().padding(20.dp)) {
                         Text(quote.profile.label, style = MaterialTheme.typography.titleMedium)
                         Text(

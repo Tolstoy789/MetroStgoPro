@@ -27,6 +27,7 @@ import com.metrostgo.app.domain.repository.FavoritesRepository
 import com.metrostgo.app.domain.repository.MetroNetworkRepository
 import com.metrostgo.app.domain.repository.RouteShortcuts
 import com.metrostgo.app.domain.repository.UserPreferencesRepository
+import com.metrostgo.app.domain.routing.RouteSort
 import com.metrostgo.app.domain.usecase.BuildAlightingAlertPlanUseCase
 import com.metrostgo.app.domain.usecase.CalculateFareUseCase
 import com.metrostgo.app.domain.usecase.FindNearestStationsUseCase
@@ -55,7 +56,12 @@ data class RouteUiState(
     /** Modo de expresa para esta consulta; arranca con el de Ajustes. */
     val expressMode: ExpressMode = ExpressMode.AUTO,
     val isCalculating: Boolean = false,
-    val route: RouteResult? = null,
+    /** Ruta recomendada por el motor y sus alternativas, en el orden en que se encontraron. */
+    val routes: List<RouteResult> = emptyList(),
+    /** Orden de las rutas: decide cuál se recomienda. */
+    val sort: RouteSort = RouteSort.FASTEST,
+    /** Índice en [routes] de la ruta que el usuario tocó; null sigue el orden. */
+    val chosenIndex: Int? = null,
     val message: String? = null,
     val fare: FareQuote? = null,
     val favoriteIds: Set<String> = emptySet(),
@@ -80,6 +86,14 @@ data class RouteUiState(
     val linesById: Map<LineId, MetroLine> by lazy { lines.associateBy { it.id } }
     val stationsById: Map<String, Station> by lazy { stations.associateBy { it.id } }
     fun name(id: String): String = stationsById[id]?.name ?: id
+
+    val sortedRoutes: List<RouteResult> by lazy { sort.sort(routes) }
+
+    /** La ruta que se muestra arriba (y con la que se activa la alerta). */
+    val route: RouteResult? by lazy { chosenIndex?.let(routes::getOrNull) ?: sortedRoutes.firstOrNull() }
+
+    /** Las demás rutas, en el orden elegido. */
+    val alternatives: List<RouteResult> by lazy { sortedRoutes.filter { it !== route } }
 }
 
 @HiltViewModel
@@ -163,6 +177,19 @@ class RouteViewModel @Inject constructor(
         recalculate()
     }
 
+    /** Cambia el orden: la primera pasa a ser la recomendada. */
+    fun setSort(sort: RouteSort) {
+        _uiState.update { it.copy(sort = sort, chosenIndex = null) }
+    }
+
+    /** El usuario tocó una alternativa: pasa a la tarjeta principal. */
+    fun choose(route: RouteResult) {
+        _uiState.update { state ->
+            val index = state.routes.indexOfFirst { it === route }
+            if (index < 0) state else state.copy(chosenIndex = index)
+        }
+    }
+
     /** Planifica para otra hora (null vuelve a "salir ahora"); cambia expresa, tarifa y avisos. */
     fun setDeparture(departure: LocalDateTime?) {
         _uiState.update { it.copy(departure = departure) }
@@ -197,6 +224,7 @@ class RouteViewModel @Inject constructor(
                     expressMode = result.expressMode ?: state.expressMode,
                     departure = departure ?: state.departure,
                     fewerTransfers = result.fewerTransfers,
+                    sort = if (result.fewerTransfers) RouteSort.FEWER_TRANSFERS else state.sort,
                     assistantAnswer = describe(result, nearest),
                 )
             }
@@ -206,7 +234,7 @@ class RouteViewModel @Inject constructor(
 
     /** Vuelve a la preferencia de combinaciones de Ajustes. */
     fun clearFewerTransfers() {
-        _uiState.update { it.copy(fewerTransfers = false) }
+        _uiState.update { it.copy(fewerTransfers = false, sort = RouteSort.FASTEST) }
         recalculate()
     }
 
@@ -287,16 +315,21 @@ class RouteViewModel @Inject constructor(
                 transferPenaltyMinutes = if (state.fewerTransfers) maxOf(base.transferPenaltyMinutes, FEWER_TRANSFERS_PENALTY) else base.transferPenaltyMinutes,
             )
             // Grafo + A* fuera del hilo principal, para no trabar la UI al cambiar origen o destino.
-            val result = withContext(Dispatchers.Default) { findRoute(origin.id, destination.id, options, at) }
+            val result = withContext(Dispatchers.Default) { findRoute(origin.id, destination.id, options, at, withAlternatives = true) }
             val fare = calculateFare(state.preferences.fareProfile, at)
             val feed = networkRepository.getTimetable()?.feed
             _uiState.update {
                 when (result) {
-                    is RouteSearchResult.Found -> it.copy(isCalculating = false, route = result.route, fare = fare, timetableFeed = feed)
-                    RouteSearchResult.SameStation -> it.copy(isCalculating = false, route = null, message = "Origen y destino son la misma estación.")
-                    RouteSearchResult.NoPath -> it.copy(isCalculating = false, route = null, message = "No encontramos una ruta.")
-                    is RouteSearchResult.StationNotOperational ->
-                        it.copy(isCalculating = false, route = null, message = "${it.name(result.stationId)} aún no está en servicio.")
+                    is RouteSearchResult.Found -> it.copy(
+                        isCalculating = false,
+                        routes = listOf(result.route) + result.alternatives,
+                        chosenIndex = null,
+                        fare = fare,
+                        timetableFeed = feed,
+                    )
+                    RouteSearchResult.SameStation -> it.noRoute("Origen y destino son la misma estación.")
+                    RouteSearchResult.NoPath -> it.noRoute("No encontramos una ruta.")
+                    is RouteSearchResult.StationNotOperational -> it.noRoute("${it.name(result.stationId)} aún no está en servicio.")
                 }
             }
             if (result is RouteSearchResult.Found) {
@@ -305,6 +338,9 @@ class RouteViewModel @Inject constructor(
             }
         }
     }
+
+    private fun RouteUiState.noRoute(message: String) =
+        copy(isCalculating = false, routes = emptyList(), chosenIndex = null, message = message)
 
     private companion object {
         /** Minutos por combinación cuando la pregunta pide combinar menos (el máximo de Ajustes es 15). */
