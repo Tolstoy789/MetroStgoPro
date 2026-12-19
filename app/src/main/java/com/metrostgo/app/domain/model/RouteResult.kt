@@ -66,4 +66,7 @@ data class RouteResult(
     val totalStops: Int get() = rides.sumOf { it.stopIds.size - 1 }
 
     val linesUsed: List<LineId> get() = rides.map { it.line }.distinct()
+
+    /** Minutos caminando de un andén a otro en las combinaciones. */
+    val walkMinutes: Double get() = transfers.sumOf { it.walkMinutes }
 }

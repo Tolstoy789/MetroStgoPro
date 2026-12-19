@@ -71,6 +71,12 @@ class MetroGraph private constructor(
     private val nodesByStation: Map<String, List<GraphNode>> = adjacency.keys.groupBy { it.stationId }
 
     companion object {
+        /**
+         * Minutos extra para combinar en una estación de `avoidTransferAt`: tantos que el motor busca
+         * otra combinación, pero sin prohibirla (si no hay otra, la ruta igual sale).
+         */
+        const val AVOID_TRANSFER_PENALTY = 60.0
+
         /** Tipo efectivo de una estación en una línea con expresa: sin clasificación = la atienden todos. */
         fun effectiveExpressType(station: Station, line: LineId): ExpressType =
             station.expressTypeOn(line) ?: ExpressType.COMUN
@@ -81,6 +87,7 @@ class MetroGraph private constructor(
             options: RouteOptions,
             expressActive: Boolean,
             costs: NetworkCosts = NetworkCosts.withoutTimetable(),
+            avoidTransferAt: Set<String> = emptySet(),
         ): MetroGraph {
             val stationsById = stations.associateBy { it.id }
             val operational = lines.filter { it.isOperational }
@@ -132,7 +139,8 @@ class MetroGraph private constructor(
                 for (from in nodesHere) for (to in nodesHere) {
                     if (from.line != to.line) {
                         val minutes = costs.walkMinutes(from.stationId, from.line, to.line) + costs.waitMinutes(to.line, to.trainRoute)
-                        addEdge(from, GraphEdge.Transfer(to, minutes, TransferReason.LINE_CHANGE, options.transferPenaltyMinutes))
+                        val avoid = if (from.stationId in avoidTransferAt) AVOID_TRANSFER_PENALTY else 0.0
+                        addEdge(from, GraphEdge.Transfer(to, minutes, TransferReason.LINE_CHANGE, options.transferPenaltyMinutes + avoid))
                     }
                 }
             }
