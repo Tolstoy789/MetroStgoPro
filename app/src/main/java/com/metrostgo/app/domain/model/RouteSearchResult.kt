@@ -2,7 +2,11 @@ package com.metrostgo.app.domain.model
 
 /** Resultado de pedir una ruta: la ruta encontrada o el motivo por el que no hay ruta. */
 sealed interface RouteSearchResult {
-    data class Found(val route: RouteResult) : RouteSearchResult
+    /**
+     * @property alternatives Otras rutas razonables (otras combinaciones o menos cambios), más lentas
+     * o con otra ventaja que [route]; vacía si no se pidieron o no hay.
+     */
+    data class Found(val route: RouteResult, val alternatives: List<RouteResult> = emptyList()) : RouteSearchResult
 
     /** Origen y destino son la misma estación. */
     data object SameStation : RouteSearchResult

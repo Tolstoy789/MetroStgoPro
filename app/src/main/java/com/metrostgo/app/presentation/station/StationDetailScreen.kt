@@ -114,7 +114,7 @@ private fun StationDetailContent(detail: StationDetail, onRouteFrom: () -> Unit,
                     }
                     if (line.hasExpressService) {
                         val type = station.expressTypeOn(line.id)
-                        if (type != null) ExpressTypeTag(type) else ExpressTypeTag(ExpressType.COMUN, text = "Sin expresa en este tramo")
+                        if (type != null) ExpressTypeTag(type) else ExpressTypeTag(ExpressType.COMUN, text = "Sin expresa en este tramo", showLetter = false)
                     }
                 }
             }

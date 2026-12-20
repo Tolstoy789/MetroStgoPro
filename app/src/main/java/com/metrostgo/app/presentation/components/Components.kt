@@ -1,6 +1,8 @@
 package com.metrostgo.app.presentation.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,12 +13,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -34,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,14 +46,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.metrostgo.app.domain.assistant.StationMatcher
 import com.metrostgo.app.domain.model.ExpressType
 import com.metrostgo.app.domain.model.LineId
 import com.metrostgo.app.domain.model.MetroLine
-import com.metrostgo.app.domain.assistant.StationMatcher
 import com.metrostgo.app.domain.model.Station
+import com.metrostgo.app.presentation.theme.BadgeShape
+import com.metrostgo.app.presentation.theme.Ink
+import com.metrostgo.app.presentation.theme.MetroTheme
+import com.metrostgo.app.presentation.theme.NoticeShape
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -64,27 +77,64 @@ fun MetroScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(title) }, navigationIcon = navigationIcon, actions = actions) },
+        topBar = {
+            TopAppBar(
+                title = { Text(title, style = MaterialTheme.typography.titleLarge) },
+                navigationIcon = navigationIcon,
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background,
+                ),
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         content = content,
     )
 }
 
-/** Círculo con el código de la línea en su color. */
+/**
+ * Insignia con el código de la línea en su color. El texto va en blanco o en tinta, el que tenga
+ * más contraste (L2 amarilla, L4A celeste y L5 verde llevan tinta); los colores claros llevan
+ * además un borde más oscuro para no perderse sobre blanco.
+ */
 @Composable
 fun LineBadge(line: LineId, colorArgb: Long, modifier: Modifier = Modifier, size: Int = 28) {
+    val color = Color(colorArgb)
+    val text = lineBadgeTextColor(color)
+    val border = if (contrast(color, Color.White) < 3f) BorderStroke(1.dp, lerp(color, Color.Black, 0.28f)) else null
     Box(
-        modifier = modifier.size(size.dp).background(Color(colorArgb), CircleShape),
+        modifier = modifier
+            .height(size.dp)
+            .widthIn(min = (size * 1.3f).dp)
+            .background(color, BadgeShape)
+            .then(if (border != null) Modifier.border(border, BadgeShape) else Modifier)
+            .padding(horizontal = 6.dp)
+            .semantics { contentDescription = "Línea ${line.code.removePrefix("L")}" },
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = line.code,
-            color = Color.White,
+            color = text,
             fontWeight = FontWeight.Bold,
-            fontSize = (size * 0.38f).sp,
+            fontSize = (size * 0.46f).sp,
+            lineHeight = (size * 0.5f).sp,
             maxLines = 1,
+            modifier = Modifier.clearAndSetSemantics {},
         )
     }
+}
+
+/** Blanco o tinta sobre [background], el que tenga más contraste. */
+fun lineBadgeTextColor(background: Color): Color =
+    if (contrast(background, Color.White) >= contrast(background, Ink)) Color.White else Ink
+
+/** Razón de contraste WCAG entre dos colores opacos. */
+fun contrast(a: Color, b: Color): Float {
+    val la = a.luminance() + 0.05f
+    val lb = b.luminance() + 0.05f
+    return if (la > lb) la / lb else lb / la
 }
 
 @Composable
@@ -96,47 +146,79 @@ fun LineBadges(lineIds: Collection<LineId>, linesById: Map<LineId, MetroLine>, s
     }
 }
 
-/** Colores de las rutas expresas: rojo y verde del diagrama de Metro. */
+/** Colores de las rutas expresas: rojo y verde del diagrama de Metro, con contraste para la letra blanca. */
 fun expressColor(type: ExpressType): Color = when (type) {
-    ExpressType.ROJA -> Color(0xFFD32F2F)
-    ExpressType.VERDE -> Color(0xFF2E7D32)
-    ExpressType.COMUN -> Color(0xFF616161)
+    ExpressType.ROJA -> Color(0xFFC8102E)
+    ExpressType.VERDE -> Color(0xFF00875A)
+    ExpressType.COMUN -> Color(0xFF5B6472)
 }
 
+/** Letra de la ruta: rojo y verde nunca se distinguen solo por el tono. */
+fun expressLetter(type: ExpressType): String = when (type) {
+    ExpressType.ROJA -> "R"
+    ExpressType.VERDE -> "V"
+    ExpressType.COMUN -> "C"
+}
+
+/** Cuadro con la letra R, V o C en el color de la ruta. */
 @Composable
-fun ExpressTypeTag(type: ExpressType, modifier: Modifier = Modifier, text: String = type.label) {
-    Text(
-        text = text,
-        color = Color.White,
-        style = MaterialTheme.typography.labelMedium,
+fun ExpressLetter(type: ExpressType, modifier: Modifier = Modifier, size: Int = 18) {
+    Box(
+        modifier = modifier.size(size.dp).background(expressColor(type), RoundedCornerShape(5.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            expressLetter(type),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = (size * 0.6f).sp,
+            lineHeight = (size * 0.6f).sp,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+/** Etiqueta de Ruta Expresa: letra en su color y texto en tinta sobre una superficie neutra. */
+@Composable
+fun ExpressTypeTag(type: ExpressType, modifier: Modifier = Modifier, text: String = type.label, showLetter: Boolean = true) {
+    Row(
         modifier = modifier
-            .background(expressColor(type), RoundedCornerShape(50))
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-    )
+            .background(MetroTheme.extras.surface2, BadgeShape)
+            .padding(start = if (showLetter) 4.dp else 8.dp, end = 8.dp, top = 3.dp, bottom = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (showLetter) ExpressLetter(type)
+        Text(text = text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
 }
 
 /** Aviso visible para datos que aún no se han verificado. */
 @Composable
 fun ProvisionalNotice(text: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MetroTheme.extras.surface2, NoticeShape)
+            .padding(12.dp),
+        verticalAlignment = Alignment.Top,
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
+        Icon(Icons.Filled.Info, contentDescription = null, tint = MetroTheme.extras.muted, modifier = Modifier.size(18.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
 }
 
 @Composable
 fun SectionCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             content()
