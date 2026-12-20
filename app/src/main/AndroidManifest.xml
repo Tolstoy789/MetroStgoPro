@@ -17,6 +17,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Datos de la red actualizables: descarga data/metro-pack.json del repositorio (una vez al día) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Saldo bip!: leer el número de la tarjeta por NFC. No obligatorio: sin NFC se escribe a mano -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <application
         android:name=".MetroStgoApp"

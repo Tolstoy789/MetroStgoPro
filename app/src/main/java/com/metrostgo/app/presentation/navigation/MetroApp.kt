@@ -2,6 +2,7 @@ package com.metrostgo.app.presentation.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Payments
@@ -24,6 +25,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.metrostgo.app.presentation.bip.BipScreen
 import com.metrostgo.app.presentation.fare.FareScreen
 import com.metrostgo.app.presentation.map.MapScreen
 import com.metrostgo.app.presentation.nearby.NearbyScreen
@@ -39,6 +41,7 @@ private val tabs = listOf(
     TopLevelTab("Ruta", Icons.Filled.Route, RouteDestination(), RouteDestination::class),
     TopLevelTab("Cercanas", Icons.Filled.NearMe, NearbyDestination, NearbyDestination::class),
     TopLevelTab("Tarifas", Icons.Filled.Payments, FareDestination, FareDestination::class),
+    TopLevelTab("bip!", Icons.Filled.CreditCard, BipDestination, BipDestination::class),
 )
 
 /**
@@ -98,6 +101,7 @@ fun MetroApp(
             composable<RouteDestination> { RouteScreen(onOpenStation = openStation) }
             composable<NearbyDestination> { NearbyScreen(onOpenStation = openStation, onRouteFrom = routeFrom) }
             composable<FareDestination> { FareScreen() }
+            composable<BipDestination> { BipScreen() }
             composable<StationDestination> {
                 StationDetailScreen(
                     onBack = { navController.popBackStack() },
