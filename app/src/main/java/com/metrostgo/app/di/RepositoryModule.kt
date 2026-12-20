@@ -1,6 +1,8 @@
 package com.metrostgo.app.di
 
 import com.metrostgo.app.alert.AlightingAlertController
+import com.metrostgo.app.data.bip.DataStoreBipCardsRepository
+import com.metrostgo.app.data.bip.HttpBipBalanceRepository
 import com.metrostgo.app.data.local.DataStoreUserPreferencesRepository
 import com.metrostgo.app.data.local.RoomBestCarRepository
 import com.metrostgo.app.data.local.RoomFavoritesRepository
@@ -10,6 +12,8 @@ import com.metrostgo.app.data.repository.PackMetroNetworkRepository
 import com.metrostgo.app.data.repository.PackStationInfoRepository
 import com.metrostgo.app.domain.repository.AlightingAlertScheduler
 import com.metrostgo.app.domain.repository.BestCarRepository
+import com.metrostgo.app.domain.repository.BipBalanceRepository
+import com.metrostgo.app.domain.repository.BipCardsRepository
 import com.metrostgo.app.domain.repository.FavoritesRepository
 import com.metrostgo.app.domain.repository.HolidayCalendar
 import com.metrostgo.app.domain.repository.LocationRepository
@@ -69,4 +73,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAlightingAlertScheduler(impl: AlightingAlertController): AlightingAlertScheduler
+
+    @Binds
+    @Singleton
+    abstract fun bindBipBalanceRepository(impl: HttpBipBalanceRepository): BipBalanceRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBipCardsRepository(impl: DataStoreBipCardsRepository): BipCardsRepository
 }

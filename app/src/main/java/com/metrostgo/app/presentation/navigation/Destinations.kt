@@ -16,6 +16,9 @@ data object NearbyDestination
 data object FareDestination
 
 @Serializable
+data object BipDestination
+
+@Serializable
 data class StationDestination(val stationId: String)
 
 @Serializable
